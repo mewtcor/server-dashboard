@@ -1,14 +1,14 @@
 # Design System & HUD Specification
 
-This document defines the visual language for the **Server Dashboard**—an Ironman / J.A.R.V.I.S.-inspired futuristic mission control interface built around layered dark glass and animated telemetry.
+This document defines the visual language for the **Server Dashboard**—a Stark / J.A.R.V.I.S.-inspired tactical mission control HUD built around pitch-black architectural panels, sharp corner reticles, luminous cyan/orange telemetry, and animated graphs.
 
 ---
 
 ## 1. Visual Direction
 
-- **Aesthetic:** Precision tactical HUD meets modern dark glassmorphism. High signal-to-noise ratio, crisp tabular numbers, subtle luminous accents, and restrained glow (never muddy neon clutter).
-- **Surface Hierarchy:** Deep obsidian canvas with subtle radial ambience and faint coordinate-grid framing. Widgets sit on translucent dark-glass cards with 1px luminous hairline borders and subtle corner reticles.
-- **Glanceability:** Every card surfaces one primary KPI at a glance, an animated visualization (radial gauge, sparkline, or live area chart), and compact secondary metadata.
+- **Aesthetic:** Precision Ironman / Stark tactical HUD. Pitch-black obsidian canvas (`#020507`) with ultra-subtle cyan blueprint gridlines, sharp 0px architectural borders, and bright white/ice-cyan L-shaped corner brackets (`top-left` and `bottom-right`).
+- **Surface Hierarchy:** Translucent dark panels (`rgba(4, 11, 16, 0.84)`) over a pitch-black void, with recessed inset terminal boxes (`rgba(2, 7, 11, 0.88)`) and crisp `1px` cyan hairlines extending from each widget title.
+- **Biometric Boot Gate:** Optional `SECURITY ACCESS` lock screen with a pulsing cyan biometric ring and `INITIALIZE HUD / ACCESS` button (with a `LOCK` button in the top command bar to re-engage anytime).
 
 ---
 
@@ -16,58 +16,53 @@ This document defines the visual language for the **Server Dashboard**—an Iron
 
 | Role | Token | Hex / Value | Usage |
 | :--- | :--- | :--- | :--- |
-| **Deep Canvas** | `--bg-void` | `#05080F` | Primary viewport background |
-| **Ambient Field** | `--bg-nebula` | `#0A1220` | Subtle radial gradient backdrop |
-| **Glass Surface** | `--glass-bg` | `rgba(13, 22, 38, 0.58)` | Card fill with `backdrop-filter: blur(18px)` |
-| **Glass Elevated** | `--glass-bg-hover` | `rgba(18, 31, 52, 0.72)` | Hover/active card & modal surfaces |
-| **Hairline Border** | `--glass-border` | `rgba(56, 189, 248, 0.18)` | Default card outline |
-| **Active Border** | `--glass-border-strong` | `rgba(56, 189, 248, 0.42)` | Focused/hovered card & HUD corners |
-| **Arc Cyan (Primary)** | `--accent-cyan` | `#38BDF8` | Primary telemetry, active rings, live graphs |
-| **Plasma Teal** | `--accent-teal` | `#2DD4BF` | Download / healthy throughput / secondary series |
-| **Status Nominal** | `--status-ok` | `#22C55E` | Online containers, healthy drives, direct Tailscale |
-| **Status Caution** | `--status-warn` | `#F59E0B` | Elevated temp, high storage (>80%), DERP relay |
-| **Status Critical** | `--status-alert` | `#F43F5E` | Blocked spikes, unhealthy container, offline node |
-| **Text Primary** | `--text-primary` | `#F1F5F9` | Primary KPIs and headings |
-| **Text Secondary** | `--text-secondary` | `#94A3B8` | Labels, timestamps, subtitles |
-| **Text Muted** | `--text-muted` | `#64748B` | Grid ticks, axis labels, subtle dividers |
+| **Deep Void** | `--bg-void` | `#020507` | Primary viewport background |
+| **Panel Surface** | `--bg-panel` | `rgba(4, 11, 16, 0.84)` | Card surface with `backdrop-filter: blur(12px)` |
+| **Inset Surface** | `--bg-inset` | `rgba(2, 7, 11, 0.88)` | Terminal logs, list rows, schematic frames |
+| **Hairline Border** | `--border-dim` | `rgba(103, 232, 249, 0.16)` | Default card frame |
+| **Corner Brackets** | `--border-bright` | `rgba(165, 243, 252, 0.82)` | Sharp L-shaped HUD corner reticles |
+| **Arc Cyan (Primary)** | `--cyan` | `#67E8F9` | Primary telemetry, Arc Reactor core, active rings, bars |
+| **Stark Orange (Secondary)** | `--orange` | `#F97316` | Secondary bars, DERP relays, high-load button & states |
+| **Terminal Green** | `--green` | `#4ADE80` | Active LAN ARP entries and verified badges |
+| **Alert Crimson** | `--red` | `#F43F5E` | Critical storage (>90%), unhealthy containers, thermal alerts |
+| **Text Primary** | `--text-primary` | `#E6FBFF` | Primary KPIs and active titles |
+| **Text Secondary** | `--text-secondary` | `#7EA3B0` | Labels, metadata, subtitles |
+| **Text Muted** | `--text-muted` | `#4B6975` | Timestamps, secondary indices, footers |
 
 ---
 
 ## 3. Typography
 
-- **Display / HUD Headers:** Geometric sans-serif (e.g., `Space Grotesk` or `Orbitron` used sparingly for uppercase micro-headers with `letter-spacing: 0.08em`).
-- **Body / UI:** Clean neo-grotesque (`Inter` or system sans).
-- **Telemetry & Metrics:** Monospace (`JetBrains Mono` / `IBM Plex Mono`) with `font-variant-numeric: tabular-nums` so ticking numbers never jitter horizontally.
+- **HUD Headers & Display:** `Orbitron` (uppercase, wide letter-spacing `0.18em–0.28em`, `//` section dividers).
+- **Telemetry & Terminals:** `JetBrains Mono` with `font-variant-numeric: tabular-nums` for jitter-free ticking metrics, IP tables, and countdowns.
 
 ---
 
-## 4. Motion & Animated Graphs
-
-- **Live Telemetry Tick:** Smoothly interpolated transitions (`300–600ms cubic-bezier(0.22, 1, 0.36, 1)`) for area charts, sparklines, and radial arc sweeps.
-- **Ambient HUD Life:** Subtle pulsing indicator dots on active nodes, smooth radial progress sweep on initial mount, and gentle hover illumination along card borders.
-- **Performance Budget:** Animate `transform`, `opacity`, and SVG `stroke-dashoffset` / path interpolation; avoid layout-thrashing animations.
-- **Accessibility:** Full support for `@media (prefers-reduced-motion: reduce)`—disable continuous pulses and decorative sweeps while keeping data updates clear.
-
----
-
-## 5. Layout Architecture
+## 4. Layout Architecture (3-Column Tactical Grid)
 
 ### Top Command Bar
-- System title / mission-control status pill (`ALL SYSTEMS NOMINAL` / warning badge)
-- Live clock & date (monospace)
-- Data mode badge (`MOCK STREAM` vs. `LIVE`) with pause/resume simulation toggle
-- Refresh rate selector (`1s` / `2s` / `5s`)
+- Left: Sharp square chip emblem + `A.R.C. HOMELAB` (`MISSION CONTROL DIVISION // NODE 01`)
+- Center: `UPLINK 99.8%` · `TAILNET SECURE` · live `DD MMM YYYY // HH:MM:SS` clock
+- Right: Refresh cadence strip (`1S` / `2S` / `5S`), `ONLINE / PAUSED` toggle, and `LOCK` button
 
-### Bento Mission Grid (Desktop 12-Column)
+### Asymmetric 3-Column Mission Grid
+- **Left Column (~24%):**
+  1. **Docker Containers (`DOCKER // ACTIVE`)** — Selectable container cards with glowing status dots and live CPU/MEM/Ports footer
+  2. **Storage Capacity (`STORAGE CAPACITY`)** — Glowing cyan & orange horizontal telemetry bars with total used/available readout
+  3. **Weather (`WEATHER // SECTOR`)** — Glowing circular temperature ring, conditions, and 5-day compact forecast
+- **Center Column (~47%):**
+  1. **Hero Centerpiece — Server Health (`SERVER HEALTH / ARC-01`)** — Animated Arc Reactor core with counter-rotating dashed cyan & orange orbits, live CPU output, `SIMULATE HIGH LOAD` toggle, and temp/RAM/uptime footer
+  2. **Dual Sub-Panels:**
+     - **Internet Activity (`INTERNET ACTIVITY`)** — Animated 10-bar vertical cyan spectrum equalizer with expandable dual-line waveform toggle
+     - **Pi-hole Statistics (`PI-HOLE // DNS`)** — Cyan/orange horizontal shield bars, query/blocked totals, and live blinking terminal drop feed
+- **Right Column (~29%):**
+  1. **Tailscale Devices (`TAILSCALE // MESH`)** — Cyan blueprint schematic showing live hub-and-spoke mesh topology (Direct cyan vs. DERP orange) + peer list
+  2. **Connected Devices (`CONNECTED DEVICES`)** — Category filter strip + live green/cyan monospace `LAN ARP TABLE` terminal
+  3. **Family Calendar (`FAMILY CALENDAR`)** — `[NEXT UP]` countdown banner + upcoming schedule rows
 
-| Row | Modules | Column Span |
-| :--- | :--- | :--- |
-| **Row 1 — Core Telemetry** | Server Health · Internet Activity · Pi-hole Statistics | `4 + 4 + 4` |
-| **Row 2 — Infrastructure** | Docker Containers · Storage Capacity · Tailscale Devices | `5 + 3 + 4` |
-| **Row 3 — Home & Environment** | Connected Devices · Family Calendar · Weather | `4 + 5 + 3` |
+---
 
-### Responsive Breakpoints
-- **Ultrawide / Wall Display (`>= 1600px`):** Full 12-column bento grid with generous padding and zero vertical scroll.
-- **Standard Desktop (`1200px – 1599px`):** 12-column compact grid.
-- **Tablet (`768px – 1199px`):** 2-column stacked grid.
-- **Mobile (`< 768px`):** Single-column scrollable telemetry cards.
+## 5. Motion & Accessibility
+
+- Smooth SVG/CSS transitions (`220–460ms cubic-bezier(0.22, 1, 0.36, 1)`) for bars, spectrum columns, and orbit rotations.
+- Full `@media (prefers-reduced-motion: reduce)` support disables orbit rotations, blinking cursors, and animated transitions while keeping telemetry clear.

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Flame, Pause, Play, Radar, ShieldCheck } from 'lucide-react';
+import { Cpu, Lock, Pause, Play, Radio, Wifi } from 'lucide-react';
 import { createInitialTelemetry, tickTelemetry } from './providers/mockTelemetry';
 import type { DashboardTelemetry, TelemetryScenario } from './types/telemetry';
+import { SecurityAccessGate } from './components/SecurityAccessGate';
 import { ServerHealthWidget } from './components/ServerHealthWidget';
 import { InternetActivityWidget } from './components/InternetActivityWidget';
 import { PiholeWidget } from './components/PiholeWidget';
@@ -15,6 +16,13 @@ import { WeatherWidget } from './components/WeatherWidget';
 const CADENCE_OPTIONS = [1, 2, 5] as const;
 
 export function App() {
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('arc-hud-unlocked') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [scenario, setScenario] = useState<TelemetryScenario>('nominal');
   const [paused, setPaused] = useState(false);
   const [cadenceSec, setCadenceSec] = useState<(typeof CADENCE_OPTIONS)[number]>(2);
@@ -34,113 +42,136 @@ export function App() {
     return () => window.clearInterval(simTimer);
   }, [paused, scenario, cadenceSec]);
 
-  const handleScenarioSwitch = (next: TelemetryScenario) => {
+  const handleUnlock = () => {
+    setUnlocked(true);
+    try {
+      window.sessionStorage.setItem('arc-hud-unlocked', '1');
+    } catch {
+      // ignore storage restrictions
+    }
+  };
+
+  const handleLock = () => {
+    setUnlocked(false);
+    try {
+      window.sessionStorage.removeItem('arc-hud-unlocked');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleToggleScenario = () => {
+    const next: TelemetryScenario = scenario === 'nominal' ? 'elevated' : 'nominal';
     setScenario(next);
     setTelemetry(createInitialTelemetry(next));
   };
 
-  const hasAlerts =
-    telemetry.server.status === 'critical' ||
-    telemetry.docker.unhealthy > 0 ||
-    telemetry.storage.volumes.some((v) => v.health === 'critical');
-  const hasElevated =
-    !hasAlerts &&
-    (telemetry.server.status === 'elevated' || telemetry.internet.wanStatus === 'degraded');
+  if (!unlocked) {
+    return <SecurityAccessGate onUnlock={handleUnlock} />;
+  }
 
-  const systemTone = hasAlerts ? 'alert' : hasElevated ? 'warn' : 'ok';
-  const systemLabel = hasAlerts
-    ? 'Alert Active'
-    : hasElevated
-      ? 'Elevated Load'
-      : 'All Systems Nominal';
+  const datePart = now
+    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    .toUpperCase();
+  const timePart = now.toLocaleTimeString('en-GB', {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
 
   return (
     <div className="hud-shell">
-      <header className="command-bar">
-        <div className="command-brand">
-          <div className="arc-emblem" aria-hidden="true">
-            <Radar size={18} />
+      <header className="top-bar">
+        <div className="top-brand">
+          <div className="top-chip" aria-hidden="true">
+            <Cpu size={18} strokeWidth={1.7} />
           </div>
           <div>
-            <h1 className="brand-title">A.R.C. Mission Control</h1>
-            <div className="brand-sub mono">Home Server Telemetry HUD · Mock Stream</div>
+            <h1 className="top-brand-title">A.R.C. HOMELAB</h1>
+            <div className="top-brand-sub mono">MISSION CONTROL DIVISION // NODE 01</div>
           </div>
         </div>
 
-        <div className="command-controls">
-          <span className={`hud-pill hud-pill--${systemTone}`}>
-            <span className={`pulse-dot pulse-dot--${systemTone} pulse-dot--live`} />
-            {systemLabel}
+        <div className="top-telemetry mono">
+          <span className="top-telemetry-item">
+            <Wifi size={13} color="#67E8F9" />
+            UPLINK 99.8%
           </span>
+          <span className="top-telemetry-item">
+            <Radio size={13} color="#67E8F9" />
+            TAILNET SECURE
+          </span>
+          <span className="top-telemetry-clock">
+            {datePart} // {timePart}
+          </span>
+        </div>
 
-          <div className="seg-group" role="group" aria-label="Telemetry scenario">
-            <button
-              type="button"
-              className={`seg-btn ${scenario === 'nominal' ? 'seg-btn--active' : ''}`}
-              onClick={() => handleScenarioSwitch('nominal')}
-            >
-              <ShieldCheck size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-              Nominal
-            </button>
-            <button
-              type="button"
-              className={`seg-btn ${scenario === 'elevated' ? 'seg-btn--active' : ''}`}
-              onClick={() => handleScenarioSwitch('elevated')}
-            >
-              <Flame size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-              High Load
-            </button>
-          </div>
-
-          <div className="seg-group" role="group" aria-label="Refresh cadence">
+        <div className="top-actions">
+          <div className="cadence-strip" role="group" aria-label="Refresh interval">
             {CADENCE_OPTIONS.map((sec) => (
               <button
                 key={sec}
                 type="button"
-                className={`seg-btn ${cadenceSec === sec ? 'seg-btn--active' : ''}`}
+                className={`cadence-btn ${cadenceSec === sec ? 'cadence-btn--active' : ''}`}
                 onClick={() => setCadenceSec(sec)}
               >
-                {sec}s
+                {sec}S
               </button>
             ))}
           </div>
 
           <button
             type="button"
-            className={`hud-btn ${paused ? 'hud-btn--warn' : 'hud-btn--active'}`}
+            className={`stark-btn ${paused ? 'stark-btn--orange' : 'stark-btn--cyan'}`}
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? <Play size={13} /> : <Pause size={13} />}
-            {paused ? 'Resume' : 'Live'}
+            {paused ? <Play size={12} /> : <Pause size={12} />}
+            {paused ? 'PAUSED' : 'ONLINE'}
           </button>
 
-          <div className="command-clock mono">
-            <span className="clock-time">
-              {now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-            </span>
-            <span className="clock-date">
-              {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-            </span>
-          </div>
+          <button type="button" className="stark-btn" onClick={handleLock} title="Lock HUD">
+            <Lock size={12} />
+            LOCK
+          </button>
         </div>
       </header>
 
-      <main className="bento-grid">
-        {/* Row 1 — Core Telemetry */}
-        <ServerHealthWidget data={telemetry.server} />
-        <InternetActivityWidget data={telemetry.internet} />
-        <PiholeWidget data={telemetry.pihole} />
+      <main className="mission-grid">
+        {/* Left Column: Docker Stack + Storage Telemetry + Local Weather */}
+        <div className="hud-col">
+          <DockerWidget data={telemetry.docker} />
+          <StorageWidget data={telemetry.storage} />
+          <WeatherWidget data={telemetry.weather} />
+        </div>
 
-        {/* Row 2 — Infrastructure */}
-        <DockerWidget data={telemetry.docker} />
-        <StorageWidget data={telemetry.storage} />
-        <TailscaleWidget data={telemetry.tailscale} />
+        {/* Center Column: Hero Arc Reactor Server Health + Dual Telemetry Sub-Panels */}
+        <div className="hud-col">
+          <ServerHealthWidget
+            data={telemetry.server}
+            scenario={scenario}
+            onToggleScenario={handleToggleScenario}
+          />
+          <div className="center-subgrid">
+            <InternetActivityWidget data={telemetry.internet} />
+            <PiholeWidget data={telemetry.pihole} />
+          </div>
+        </div>
 
-        {/* Row 3 — Home & Environment */}
-        <ConnectedDevicesWidget data={telemetry.devices} />
-        <FamilyCalendarWidget data={telemetry.calendar} />
-        <WeatherWidget data={telemetry.weather} />
+        {/* Right Column: Tailscale Holographic Mesh + Connected Devices Terminal + Family Calendar */}
+        <div className="hud-col hud-col--right">
+          <TailscaleWidget data={telemetry.tailscale} />
+          <ConnectedDevicesWidget data={telemetry.devices} />
+          <FamilyCalendarWidget data={telemetry.calendar} />
+        </div>
       </main>
+
+      <footer className="hud-footer mono">
+        <span>© A.R.C. HOMELAB // INTERNAL USE ONLY</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#67E8F9' }}>
+          MOCK STREAM ONLINE <span className="dot dot--cyan" />
+        </span>
+      </footer>
     </div>
   );
 }

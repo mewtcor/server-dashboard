@@ -1,99 +1,63 @@
-import { Cloud, CloudLightning, CloudRain, CloudSun, Droplets, Sun, Wind } from 'lucide-react';
+import { CloudSun } from 'lucide-react';
 import type { WeatherData } from '../types/telemetry';
 import { HudCard } from './HudCard';
-import { SparklineChart } from './SparklineChart';
-
-function WeatherIcon({ icon, size = 18 }: { icon: WeatherData['icon']; size?: number }) {
-  switch (icon) {
-    case 'clear':
-      return <Sun size={size} color="#F59E0B" />;
-    case 'cloudy':
-      return <Cloud size={size} color="#94A3B8" />;
-    case 'rain':
-      return <CloudRain size={size} color="#38BDF8" />;
-    case 'storm':
-      return <CloudLightning size={size} color="#A78BFA" />;
-    case 'wind':
-      return <Wind size={size} color="#2DD4BF" />;
-    default:
-      return <CloudSun size={size} color="#38BDF8" />;
-  }
-}
 
 export function WeatherWidget({ data }: { data: WeatherData }) {
   return (
     <HudCard
-      title="Weather"
-      subtitle={data.location}
-      icon={<CloudSun size={15} />}
-      span={3}
-      badge={<span className="hud-pill hud-pill--cyan">{data.condition}</span>}
+      title="WEATHER // SECTOR"
+      icon={<CloudSun size={14} />}
+      rightMeta={data.location}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              display: 'grid',
-              placeItems: 'center',
-              background: 'rgba(56, 189, 248, 0.1)',
-              border: '1px solid rgba(56, 189, 248, 0.24)',
-            }}
-          >
-            <WeatherIcon icon={data.icon} size={24} />
-          </div>
-          <div>
-            <div className="mono" style={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1, color: '#F8FAFC' }}>
-              {data.tempC.toFixed(1)}°
-            </div>
-            <div className="mono" style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: 3 }}>
-              Feels {data.feelsLikeC.toFixed(1)}°C
-            </div>
-          </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div
+          style={{
+            width: 78,
+            height: 78,
+            borderRadius: '50%',
+            border: '3px solid #67E8F9',
+            boxShadow: '0 0 22px rgba(103, 232, 249, 0.35), inset 0 0 14px rgba(103, 232, 249, 0.16)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <span className="mono" style={{ fontSize: '1.15rem', fontWeight: 700, color: '#ECFEFF' }}>
+            {Math.round(data.tempC)}°C
+          </span>
+          <span className="mono" style={{ fontSize: '0.54rem', letterSpacing: '0.12em', color: '#67E8F9' }}>
+            LOCAL
+          </span>
         </div>
 
-        <div className="mono" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.7rem', color: '#CBD5E1' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Droplets size={12} color="#38BDF8" /> {data.humidityPercent}%
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Wind size={12} color="#2DD4BF" /> {data.windKph} km/h
-          </span>
+        <div className="mono" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.68rem' }}>
+          <div style={{ color: '#67E8F9', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+            {data.condition}
+          </div>
+          <div style={{ color: '#7EA3B0' }}>FEELS LIKE: {data.feelsLikeC.toFixed(1)}°C</div>
+          <div style={{ color: '#7EA3B0' }}>
+            HUMIDITY: {data.humidityPercent}% · WIND: {data.windKph} KPH
+          </div>
         </div>
       </div>
 
-      <SparklineChart
-        series={[{ id: 'wx-hourly', values: data.hourly.map((h) => h.tempC), color: '#F59E0B', fillOpacity: 0.24 }]}
-        height={58}
-        maxValue={30}
-        labels={[data.hourly[0]?.hour ?? 'Now', data.hourly[data.hourly.length - 1]?.hour ?? '+12h']}
-      />
-
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 5 }}>
-        {data.daily.map((day) => (
+        {data.daily.map((d) => (
           <div
-            key={day.day}
+            key={d.day}
+            className="mono"
             style={{
               padding: '6px 4px',
-              borderRadius: 9,
-              background: 'rgba(7, 14, 27, 0.6)',
-              border: '1px solid rgba(56, 189, 248, 0.1)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 4,
+              background: 'rgba(2, 7, 11, 0.9)',
+              border: '1px solid rgba(103, 232, 249, 0.12)',
+              textAlign: 'center',
             }}
           >
-            <span style={{ fontSize: '0.66rem', color: '#94A3B8', fontWeight: 600 }}>{day.day}</span>
-            <WeatherIcon icon={day.icon} size={14} />
-            <span className="mono" style={{ fontSize: '0.68rem', color: '#F1F5F9' }}>
-              {day.highC}°
-            </span>
-            <span className="mono" style={{ fontSize: '0.63rem', color: '#64748B' }}>
-              {day.lowC}°
-            </span>
+            <div style={{ fontSize: '0.6rem', color: '#4B6975', textTransform: 'uppercase' }}>{d.day}</div>
+            <div style={{ fontSize: '0.72rem', color: '#67E8F9', fontWeight: 700, marginTop: 3 }}>{d.highC}°</div>
+            <div style={{ fontSize: '0.62rem', color: '#7EA3B0' }}>{d.lowC}°</div>
           </div>
         ))}
       </div>
