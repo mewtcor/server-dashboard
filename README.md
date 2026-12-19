@@ -43,22 +43,44 @@ Turn a home server into a cohesive, glanceable command center—combining infras
 
 ---
 
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` to explore the live-ticking mock telemetry HUD. Use the top command bar to switch between **Nominal** and **High Load** scenarios, change the refresh cadence (`1s` / `2s` / `5s`), or pause/resume the telemetry stream.
+
+```bash
+npm run typecheck   # Verify TypeScript types
+npm run build       # Production build to dist/
+```
+
+---
+
 ## Repository Structure
 
 ```text
 serverDashboard/
-├── README.md              # Project overview and quick reference
+├── README.md              # Project overview and quick start
 ├── AGENTS.md              # AI agent working conventions
-├── .gitignore             # Standard ignores for app, OS, and env files
-└── docs/
-    ├── ARCHITECTURE.md    # System design and provider adapter architecture
-    ├── DESIGN.md          # Ironman-style dark glass UI & motion specification
-    ├── MODULES.md         # Detailed specs & mock data contracts for all 9 widgets
-    └── ROADMAP.md         # Phased implementation plan
+├── package.json           # Vite + React + TypeScript scripts
+├── docs/
+│   ├── ARCHITECTURE.md    # System design and provider adapter architecture
+│   ├── DESIGN.md          # Ironman-style dark glass UI & motion specification
+│   ├── MODULES.md         # Detailed specs & mock data contracts for all 9 widgets
+│   └── ROADMAP.md         # Phased implementation plan
+└── src/
+    ├── App.tsx            # Command bar, simulation controls, 12-col bento grid
+    ├── components/        # HudCard, RadialGauge, SparklineChart & 9 widgets
+    ├── providers/         # Live-ticking mock telemetry simulation engine
+    ├── styles/            # Dark-glass HUD CSS tokens & responsive layout
+    └── types/             # Shared TypeScript telemetry contracts
 ```
 
 ---
 
 ## Current Status
 
-**Phase 0 — Bootstrap Complete.** Repository initialized with architecture, design, module contracts, and roadmap documentation. Next step is **Phase 1: Interactive Mock-Data Prototype**.
+**Phase 1 — Interactive Mock-Data HUD Prototype Complete.** All 9 animated dark-glass widgets are live with simulated telemetry streams, scenario toggles, and responsive breakpoints. Next step is **Phase 2: Live Home Lab Backend & Adapters**.

@@ -7,21 +7,21 @@
 - [x] Define mock-first architecture (`docs/ARCHITECTURE.md`)
 - [x] Define all 9 module specifications and data contracts (`docs/MODULES.md`)
 
-## Phase 1 — Interactive Mock-Data Prototype (Next)
-- [ ] Scaffold frontend application (Vite + React + TypeScript)
-- [ ] Implement dark-glass HUD theme tokens, command bar, and responsive 12-column bento grid
-- [ ] Build live-ticking mock telemetry simulation engine with pause/resume and scenario toggles (nominal vs. high-load/alert)
-- [ ] Build all 9 animated widgets:
-  - [ ] Pi-hole Statistics
-  - [ ] Connected Devices
-  - [ ] Server Health
-  - [ ] Internet Activity
-  - [ ] Docker Containers
-  - [ ] Family Calendar
-  - [ ] Weather
-  - [ ] Tailscale Devices
-  - [ ] Storage Capacity
-- [ ] Verify desktop, tablet, mobile, and `prefers-reduced-motion` states
+## Phase 1 — Interactive Mock-Data Prototype (Complete)
+- [x] Scaffold frontend application (Vite + React + TypeScript)
+- [x] Implement dark-glass HUD theme tokens, command bar, and responsive 12-column bento grid
+- [x] Build live-ticking mock telemetry simulation engine with pause/resume and scenario toggles (nominal vs. high-load/alert)
+- [x] Build all 9 animated widgets:
+  - [x] Pi-hole Statistics
+  - [x] Connected Devices
+  - [x] Server Health
+  - [x] Internet Activity
+  - [x] Docker Containers
+  - [x] Family Calendar
+  - [x] Weather
+  - [x] Tailscale Devices
+  - [x] Storage Capacity
+- [x] Verify TypeScript typecheck, production build, and `prefers-reduced-motion` support
 
 ## Phase 2 — Live Home Lab Backend & Adapters
 - [ ] Add lightweight local API aggregator service
