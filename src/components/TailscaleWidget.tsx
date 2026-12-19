@@ -1,5 +1,5 @@
 import { Network } from 'lucide-react';
-import type { TailscaleSummary } from '../types/telemetry';
+import type { TailscaleSummary, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 const NODE_COORDS: Array<[number, number]> = [
@@ -10,7 +10,7 @@ const NODE_COORDS: Array<[number, number]> = [
   [160, 118],
 ];
 
-export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
+export function TailscaleWidget({ data, source }: { data: TailscaleSummary; source?: TelemetrySource }) {
   // Prefer an explicit hub/exit/subnet node instead of blindly assuming array index 0
   const hub =
     data.peers.find((p) => p.tags?.includes('exit') || p.tags?.includes('subnet')) ??
@@ -26,6 +26,7 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
     <HudCard
       title="TAILSCALE // MESH"
       icon={<Network size={14} />}
+      source={source}
       rightMeta={`${data.onlineCount}/${data.totalCount} ONLINE`}
     >
       <div className="blueprint-box">

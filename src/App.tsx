@@ -207,32 +207,33 @@ export function App() {
       </header>
 
       <div className="launchpad-wrap">
-        <ServicesLaunchpad services={telemetry.services} />
+        <ServicesLaunchpad services={telemetry.services} source={snapshot.meta.modules.services.source} />
       </div>
 
       <main className="mission-grid">
         <div className="hud-col">
-          <DockerWidget data={telemetry.docker} />
-          <StorageWidget data={telemetry.storage} />
-          <WeatherWidget data={telemetry.weather} />
+          <DockerWidget data={telemetry.docker} source={snapshot.meta.modules.docker.source} />
+          <StorageWidget data={telemetry.storage} source={snapshot.meta.modules.storage.source} />
+          <WeatherWidget data={telemetry.weather} source={snapshot.meta.modules.weather.source} />
         </div>
 
         <div className="hud-col">
           <ServerHealthWidget
             data={telemetry.server}
             scenario={scenario}
+            source={snapshot.meta.modules.server.source}
             onToggleScenario={handleToggleScenario}
           />
           <div className="center-subgrid">
-            <InternetActivityWidget data={telemetry.internet} />
-            <PiholeWidget data={telemetry.pihole} />
+            <InternetActivityWidget data={telemetry.internet} source={snapshot.meta.modules.internet.source} />
+            <PiholeWidget data={telemetry.pihole} source={snapshot.meta.modules.pihole.source} />
           </div>
         </div>
 
         <div className="hud-col hud-col--right">
-          <TailscaleWidget data={telemetry.tailscale} />
-          <ConnectedDevicesWidget data={telemetry.devices} />
-          <FamilyCalendarWidget data={telemetry.calendar} />
+          <TailscaleWidget data={telemetry.tailscale} source={snapshot.meta.modules.tailscale.source} />
+          <ConnectedDevicesWidget data={telemetry.devices} source={snapshot.meta.modules.devices.source} />
+          <FamilyCalendarWidget data={telemetry.calendar} source={snapshot.meta.modules.calendar.source} />
         </div>
       </main>
 

@@ -62,7 +62,18 @@ npm run dev      # Starts Vite dev server with /api proxy
 
 Any unconfigured or unreachable module gracefully falls back to live-ticking mock data while reporting per-module `live` vs. `mock` status.
 
+### Docker Deployment (Phase 3)
 ```bash
+cp .env.example .env
+cp config/services.example.json config/services.json
+# Edit .env and config/services.json with your private home-lab endpoints
+docker compose up -d --build
+```
+
+The single container serves both the compiled HUD and `/api/telemetry` on port `4100` with a built-in Docker healthcheck (`/api/health`).
+
+```bash
+npm run test        # Run Node unit tests (thresholds & mock telemetry)
 npm run typecheck   # Verify frontend + backend TypeScript types
 npm run build       # Production build to dist/ (served automatically by npm run server)
 ```
@@ -75,19 +86,23 @@ npm run build       # Production build to dist/ (served automatically by npm run
 serverDashboard/
 ├── README.md              # Project overview and quick start
 ├── AGENTS.md              # AI agent working conventions
+├── Dockerfile             # Multi-stage Node 24 Alpine production image
+├── docker-compose.yml     # Single-container home-server deployment
 ├── .env.example           # Optional live adapter configuration template
-├── package.json           # Vite + React + Node telemetry scripts
+├── config/
+│   └── services.example.json # Generic service launchpad template (services.json is gitignored)
 ├── docs/
 │   ├── ARCHITECTURE.md    # System design and provider adapter architecture
 │   ├── DESIGN.md          # Stark tactical HUD UI & motion specification
-│   ├── MODULES.md         # Detailed specs & data contracts for all 9 widgets
+│   ├── MODULES.md         # Detailed specs & data contracts for all widgets
 │   └── ROADMAP.md         # Phased implementation plan
 ├── server/
 │   ├── index.ts           # Zero-dependency Node HTTP aggregator & static server
-│   └── adapters/          # Live adapters (Host, Storage, Docker, Pi-hole, Tailscale, Weather, Calendar, Network)
+│   └── adapters/          # Live adapters (Services, Host, Storage, Docker, Pi-hole, Tailscale, Weather, Calendar, Network)
+├── tests/                 # Node unit tests for severity thresholds & telemetry
 └── src/
-    ├── App.tsx            # Command bar, API/Mock toggle, Kiosk mode, 3-col HUD
-    ├── components/        # HudCard, LiveClock, SparklineChart & 9 widgets
+    ├── App.tsx            # Command bar, API/Mock toggle, Kiosk mode, top Launchpad & 3-col HUD
+    ├── components/        # HudCard, ServicesLaunchpad, LiveClock, SparklineChart & 9 widgets
     ├── lib/               # Shared severity thresholds & color semantics
     ├── providers/         # Mock simulation engine & Live API provider
     ├── styles/            # Stark HUD CSS tokens & Kiosk layout
@@ -98,4 +113,4 @@ serverDashboard/
 
 ## Current Status
 
-**Phase 2 — Live Home Lab Backend & Adapters Complete.** Zero-dependency Node HTTP aggregator (`server/index.ts`) with per-module TTL caching, live adapters for all 9 modules, and automatic per-module mock fallback. Next step is **Phase 3: Docker Deployment & Polish**.
+**Phase 3 — Docker Packaging & Polish Complete.** Multi-stage `Dockerfile`, `docker-compose.yml`, top Services Launchpad with LAN/Tailnet switching, per-card `LIVE`/`MOCK` badges, and unit tests are complete and ready for home-server deployment.

@@ -1,5 +1,5 @@
 import { Cloud, CloudLightning, CloudRain, CloudSun, Sun, Wind } from 'lucide-react';
-import type { WeatherData } from '../types/telemetry';
+import type { TelemetrySource, WeatherData } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 function ConditionIcon({ icon, size = 14 }: { icon: WeatherData['icon']; size?: number }) {
@@ -19,11 +19,12 @@ function ConditionIcon({ icon, size = 14 }: { icon: WeatherData['icon']; size?: 
   }
 }
 
-export function WeatherWidget({ data }: { data: WeatherData }) {
+export function WeatherWidget({ data, source }: { data: WeatherData; source?: TelemetrySource }) {
   return (
     <HudCard
       title="WEATHER // SECTOR"
       icon={<ConditionIcon icon={data.icon} size={14} />}
+      source={source}
       rightMeta={data.location}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

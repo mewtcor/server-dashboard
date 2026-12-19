@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Shield } from 'lucide-react';
-import type { DockerSummary } from '../types/telemetry';
+import type { DockerSummary, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
-export function DockerWidget({ data }: { data: DockerSummary }) {
+export function DockerWidget({ data, source }: { data: DockerSummary; source?: TelemetrySource }) {
   const [selectedId, setSelectedId] = useState<string>(data.containers[0]?.id ?? '');
   const selected = data.containers.find((c) => c.id === selectedId) ?? data.containers[0];
   const hasAlert = data.unhealthy > 0;
@@ -12,6 +12,7 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
     <HudCard
       title="DOCKER // STACK"
       icon={<Shield size={14} />}
+      source={source}
       className={hasAlert ? 'stark-card--alert' : ''}
       rightMeta={
         <span style={{ color: hasAlert ? '#F43F5E' : '#67E8F9' }}>

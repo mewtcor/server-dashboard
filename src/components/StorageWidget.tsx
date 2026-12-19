@@ -1,13 +1,13 @@
 import { HardDrive } from 'lucide-react';
 import { evaluateVolumeHealth, getVolumeRoundedPercent } from '../lib/thresholds';
-import type { StorageSummary } from '../types/telemetry';
+import type { StorageSummary, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 function formatCap(gb: number): string {
   return gb >= 1000 ? `${(gb / 1000).toFixed(2)} TB` : `${Math.round(gb)} GB`;
 }
 
-export function StorageWidget({ data }: { data: StorageSummary }) {
+export function StorageWidget({ data, source }: { data: StorageSummary; source?: TelemetrySource }) {
   const freeTotal = Math.max(0, data.totalCapacityGb - data.totalUsedGb);
   const evaluated = data.volumes.map((vol) => ({
     vol,
@@ -22,6 +22,7 @@ export function StorageWidget({ data }: { data: StorageSummary }) {
     <HudCard
       title="STORAGE CAPACITY"
       icon={<HardDrive size={14} />}
+      source={source}
       className={hasCritical ? 'stark-card--alert' : hasWarn ? 'stark-card--warn' : ''}
       rightMeta={
         <span style={{ color: hasCritical ? '#F43F5E' : hasWarn ? '#F97316' : '#67E8F9' }}>

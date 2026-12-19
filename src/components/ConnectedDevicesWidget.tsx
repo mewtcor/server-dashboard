@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Cable, Laptop, Router, Smartphone, Tv, Wifi } from 'lucide-react';
-import type { ConnectedDevice, ConnectedDevicesSummary } from '../types/telemetry';
+import type { ConnectedDevice, ConnectedDevicesSummary, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 type CategoryFilter = 'all' | ConnectedDevice['category'];
@@ -27,7 +27,13 @@ function categoryIcon(cat: ConnectedDevice['category']) {
   }
 }
 
-export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary }) {
+export function ConnectedDevicesWidget({
+  data,
+  source,
+}: {
+  data: ConnectedDevicesSummary;
+  source?: TelemetrySource;
+}) {
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const visible = filter === 'all' ? data.devices : data.devices.filter((d) => d.category === filter);
 
@@ -35,6 +41,7 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
     <HudCard
       title="CONNECTED DEVICES"
       icon={<Wifi size={14} />}
+      source={source}
       rightMeta={`${data.onlineCount}/${data.totalKnown} LAN`}
     >
       <div className="filter-strip" role="group" aria-label="Filter LAN devices by category">

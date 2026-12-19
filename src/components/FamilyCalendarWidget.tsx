@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, MapPin } from 'lucide-react';
-import type { CalendarEvent, FamilyCalendar } from '../types/telemetry';
+import type { CalendarEvent, FamilyCalendar, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 function getEventEndMs(ev: CalendarEvent): number {
@@ -30,7 +30,7 @@ function formatCountdown(ev: CalendarEvent, nowMs: number): string {
   return `T-${hours}H ${mins}M`;
 }
 
-export function FamilyCalendarWidget({ data }: { data: FamilyCalendar }) {
+export function FamilyCalendarWidget({ data, source }: { data: FamilyCalendar; source?: TelemetrySource }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -54,6 +54,7 @@ export function FamilyCalendarWidget({ data }: { data: FamilyCalendar }) {
     <HudCard
       title="FAMILY CALENDAR"
       icon={<CalendarDays size={14} />}
+      source={source}
       rightMeta={nextUp ? formatCountdown(nextUp, nowMs) : `${liveTodayCount} TODAY`}
     >
       {nextUp ? (

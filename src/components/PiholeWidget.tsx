@@ -1,8 +1,8 @@
 import { ShieldAlert } from 'lucide-react';
-import type { PiholeStats } from '../types/telemetry';
+import type { PiholeStats, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
-export function PiholeWidget({ data }: { data: PiholeStats }) {
+export function PiholeWidget({ data, source }: { data: PiholeStats; source?: TelemetrySource }) {
   const isDisabled = data.status === 'disabled';
   const isDegraded = data.status === 'degraded';
   const cardState = isDisabled ? 'stark-card--alert' : isDegraded ? 'stark-card--warn' : '';
@@ -18,6 +18,7 @@ export function PiholeWidget({ data }: { data: PiholeStats }) {
     <HudCard
       title="PI-HOLE // DNS"
       icon={<ShieldAlert size={14} />}
+      source={source}
       className={cardState}
       rightMeta={<span style={{ color: statusColor }}>{data.status === 'enabled' ? 'ACTIVE' : data.status.toUpperCase()}</span>}
     >

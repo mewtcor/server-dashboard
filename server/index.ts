@@ -43,6 +43,7 @@ function loadDotEnv() {
 loadDotEnv();
 
 const PORT = Number(process.env.API_PORT || 4100);
+const HOST = process.env.API_HOST || '127.0.0.1';
 const STARTED_AT = Date.now();
 
 interface CacheEntry<T> {
@@ -222,6 +223,6 @@ const server = http.createServer(async (req, res) => {
   serveStatic(url.pathname, res);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`[arc-telemetry] listening on http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`[arc-telemetry] listening on http://${HOST}:${PORT}`);
 });

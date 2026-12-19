@@ -13,7 +13,7 @@ import {
   Shield,
   ShieldAlert,
 } from 'lucide-react';
-import type { ServiceLink } from '../types/telemetry';
+import type { ServiceLink, TelemetrySource } from '../types/telemetry';
 
 type ServiceCategory = 'all' | ServiceLink['category'];
 type NetworkRoute = 'lan' | 'tailnet';
@@ -50,7 +50,13 @@ function ServiceIcon({ name }: { name: string }) {
   }
 }
 
-export function ServicesLaunchpad({ services }: { services: ServiceLink[] }) {
+export function ServicesLaunchpad({
+  services,
+  source,
+}: {
+  services: ServiceLink[];
+  source?: TelemetrySource;
+}) {
   const [route, setRoute] = useState<NetworkRoute>(() => {
     try {
       return window.localStorage.getItem('arc-service-route') === 'tailnet' ? 'tailnet' : 'lan';
@@ -105,6 +111,11 @@ export function ServicesLaunchpad({ services }: { services: ServiceLink[] }) {
           <span className="mono launchpad-count">
             {onlineCount}/{services.length} ONLINE
           </span>
+          {source && (
+            <span className={`source-badge source-badge--${source} mono`}>
+              {source === 'live' ? 'LIVE' : 'MOCK'}
+            </span>
+          )}
         </div>
 
         <div className="launchpad-controls">

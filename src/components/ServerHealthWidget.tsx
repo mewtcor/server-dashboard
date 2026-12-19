@@ -6,12 +6,13 @@ import {
   evaluateTempSeverity,
   getSeverityColor,
 } from '../lib/thresholds';
-import type { ServerHealth, TelemetryScenario } from '../types/telemetry';
+import type { ServerHealth, TelemetryScenario, TelemetrySource } from '../types/telemetry';
 import { SparklineChart } from './SparklineChart';
 
 interface ServerHealthWidgetProps {
   data: ServerHealth;
   scenario: TelemetryScenario;
+  source?: TelemetrySource;
   onToggleScenario: () => void;
 }
 
@@ -31,7 +32,7 @@ function ringProps(radius: number, pct: number) {
   };
 }
 
-export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerHealthWidgetProps) {
+export function ServerHealthWidget({ data, scenario, source, onToggleScenario }: ServerHealthWidgetProps) {
   const memPct = (data.memoryUsedGb / Math.max(1, data.memoryTotalGb)) * 100;
   const tempPct = Math.min(100, (data.cpuTempC / SERVER_THRESHOLDS.tempScaleMax) * 100);
 
@@ -66,6 +67,11 @@ export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerH
             className={`dot ${isCritical ? 'dot--red' : isElevated ? 'dot--orange' : 'dot--cyan'}`}
           />
           {statusText}
+          {source && (
+            <span className={`source-badge source-badge--${source}`}>
+              {source === 'live' ? 'LIVE' : 'MOCK'}
+            </span>
+          )}
         </span>
       </div>
 

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Activity } from 'lucide-react';
-import type { InternetActivity } from '../types/telemetry';
+import type { InternetActivity, TelemetrySource } from '../types/telemetry';
 import { HudCard } from './HudCard';
 import { SparklineChart } from './SparklineChart';
 
-export function InternetActivityWidget({ data }: { data: InternetActivity }) {
+export function InternetActivityWidget({ data, source }: { data: InternetActivity; source?: TelemetrySource }) {
   const [showGraph, setShowGraph] = useState(false);
   const recent = data.samples.slice(-10);
   const peak = Math.max(100, ...recent.map((s) => s.downloadMbps));
@@ -17,6 +17,7 @@ export function InternetActivityWidget({ data }: { data: InternetActivity }) {
     <HudCard
       title="INTERNET ACTIVITY"
       icon={<Activity size={14} />}
+      source={source}
       className={cardState}
       rightMeta={
         <span style={{ color: metaColor }}>

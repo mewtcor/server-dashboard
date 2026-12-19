@@ -1,0 +1,22 @@
+services:
+  server-dashboard:
+    build: .
+    container_name: arc-server-dashboard
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-4100}:4100"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=4100
+    volumes:
+      # Mount your private local service links (copy from config/services.example.json)
+      - ./config/services.json:/app/config/services.json:ro
+      # Optional: read-only Docker Engine socket for live Docker Containers widget
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Optional: mount host external/NAS drives read-only to monitor capacity
+      # - /mnt/external:/mnt/external:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

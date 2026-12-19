@@ -35,8 +35,8 @@
   - [x] Weather API (Open-Meteo, no key required) & Family Calendar (iCal `.ics` feeds)
 - [x] Wire frontend `API` / `MOCK` source toggle with live-module counter and automatic fallback
 
-## Phase 3 — Deployment & Mission Control Polish
-- [ ] Add `Dockerfile` and `docker-compose.yml` for one-command home-server deployment
-- [ ] Add wall-display / kiosk mode (auto-hide chrome, burn-in subtle shift)
-- [ ] Add customizable alert thresholds and audio/visual warning states
-- [ ] Add unit & integration tests for telemetry adapters and UI states
+## Phase 3 — Deployment & Mission Control Polish (Complete)
+- [x] Add multi-stage `Dockerfile`, `.dockerignore`, and `docker-compose.yml` for one-command home-server deployment
+- [x] Add top **Services Launchpad** with **LAN / TAILNET** toggle, `/` search, category filters, and live HTTP health probing
+- [x] Add wall-display / `100vh` Kiosk mode (`Esc` to exit) and per-card `LIVE` / `MOCK` source badges
+- [x] Add unified severity thresholds and Node unit tests (`npm test`)
