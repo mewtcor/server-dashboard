@@ -198,7 +198,7 @@ export interface TailscaleSummary {
 
 ## 9. Storage Capacity
 
-- **Visuals:** Animated radial capacity rings per mounted volume (System NVMe, External Media/Backup, NAS), used/free/total readouts, and color-coded warning thresholds (`> 75%` amber, `> 90%` crimson).
+- **Visuals:** Horizontal capacity bars per mounted volume (System NVMe, External Media/Backup, NAS), used/total/percent readouts, and color-coded warning thresholds (`>= 72%` orange, `>= 90%` crimson).
 - **Refresh Cadence:** 30s.
 
 ```ts

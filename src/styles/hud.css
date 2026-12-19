@@ -19,8 +19,8 @@
   --red: #f43f5e;
 
   --text-primary: #e6fbff;
-  --text-secondary: #8aa9b5;
-  --text-muted: #52707c;
+  --text-secondary: #98b8c4;
+  --text-muted: #7496a4;
 
   --font-display: 'Orbitron', 'JetBrains Mono', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -284,6 +284,25 @@ body {
   font-weight: 600;
 }
 
+.paused-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid rgba(249, 115, 22, 0.72);
+  background: rgba(249, 115, 22, 0.14);
+  color: #fed7aa;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.metric-chip-label {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
 .top-actions {
   display: flex;
   flex-wrap: wrap;
@@ -454,8 +473,10 @@ body {
 }
 
 .hud-shell--kiosk .stark-card {
-  padding: 11px 13px;
-  gap: 8px;
+  padding: 10px 12px;
+  gap: 7px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .stark-card:hover {
@@ -876,7 +897,9 @@ body {
 }
 
 .hud-shell--kiosk .scroll-list {
-  max-height: 126px;
+  max-height: none;
+  flex: 1;
+  min-height: 76px;
 }
 
 .scroll-list::-webkit-scrollbar,
@@ -1046,6 +1069,8 @@ body {
   .cursor-blink {
     animation: none;
   }
+  .access-ring-inner,
+  .armor-item,
   .reactor-arc,
   .tbar-fill,
   .spectrum-bar,

@@ -1,10 +1,16 @@
+import { useEffect, useState } from 'react';
 import { CalendarDays, MapPin } from 'lucide-react';
-import type { FamilyCalendar } from '../types/telemetry';
+import type { CalendarEvent, FamilyCalendar } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
-function formatEventTime(iso: string, allDay: boolean): string {
+function getEventEndMs(ev: CalendarEvent): number {
+  if (ev.endIso) return new Date(ev.endIso).getTime();
+  return new Date(ev.startIso).getTime() + 60 * 60_000;
+}
+
+function formatEventTime(iso: string, allDay: boolean, nowMs: number): string {
   const date = new Date(iso);
-  const today = new Date();
+  const today = new Date(nowMs);
   const isToday = date.toDateString() === today.toDateString();
   const dayLabel = isToday
     ? 'Today'
@@ -14,8 +20,10 @@ function formatEventTime(iso: string, allDay: boolean): string {
   return `${dayLabel} · ${timeLabel}`;
 }
 
-function formatCountdown(iso: string): string {
-  const diffMins = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60_000));
+function formatCountdown(ev: CalendarEvent, nowMs: number): string {
+  const startMs = new Date(ev.startIso).getTime();
+  if (nowMs >= startMs) return 'IN PROGRESS';
+  const diffMins = Math.max(1, Math.round((startMs - nowMs) / 60_000));
   if (diffMins < 60) return `T-${diffMins}M`;
   const hours = Math.floor(diffMins / 60);
   const mins = diffMins % 60;
@@ -23,47 +31,68 @@ function formatCountdown(iso: string): string {
 }
 
 export function FamilyCalendarWidget({ data }: { data: FamilyCalendar }) {
-  const nextUp = data.events[0];
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Filter out finished events so NEXT UP automatically advances during long sessions
+  const activeAndUpcoming = data.events
+    .filter((ev) => getEventEndMs(ev) > nowMs)
+    .sort((a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime());
+
+  const nextUp = activeAndUpcoming[0];
+  const rest = activeAndUpcoming.slice(1);
+  const todayKey = new Date(nowMs).toDateString();
+  const liveTodayCount = activeAndUpcoming.filter(
+    (ev) => new Date(ev.startIso).toDateString() === todayKey,
+  ).length;
 
   return (
     <HudCard
       title="FAMILY CALENDAR"
       icon={<CalendarDays size={14} />}
-      rightMeta={nextUp ? formatCountdown(nextUp.startIso) : `${data.todayCount} TODAY`}
+      rightMeta={nextUp ? formatCountdown(nextUp, nowMs) : `${liveTodayCount} TODAY`}
     >
-      {nextUp && (
+      {nextUp ? (
         <div
           className="terminal-box"
           style={{ borderColor: 'rgba(103, 232, 249, 0.34)', background: 'rgba(103, 232, 249, 0.06)' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="mono" style={{ fontSize: '0.6rem', letterSpacing: '0.16em', color: '#67E8F9' }}>
+            <span className="mono" style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: '#67E8F9' }}>
               NEXT UP · {nextUp.member.toUpperCase()}
             </span>
-            <span className="mono" style={{ fontSize: '0.64rem', fontWeight: 700, color: '#67E8F9' }}>
-              {formatCountdown(nextUp.startIso)}
+            <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, color: '#67E8F9' }}>
+              {formatCountdown(nextUp, nowMs)}
             </span>
           </div>
           <div className="human-text" style={{ fontSize: '0.86rem', fontWeight: 600, color: '#ECFEFF' }}>
             {nextUp.title}
           </div>
-          <div className="human-text" style={{ fontSize: '0.72rem', color: '#8AA9B5' }}>
-            {formatEventTime(nextUp.startIso, nextUp.allDay)}
+          <div className="human-text" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+            {formatEventTime(nextUp.startIso, nextUp.allDay, nowMs)}
             {nextUp.location ? ` · ${nextUp.location}` : ''}
           </div>
         </div>
+      ) : (
+        <div className="terminal-box human-text" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+          No remaining events scheduled.
+        </div>
       )}
 
-      <div className="scroll-list" style={{ maxHeight: 152 }}>
-        {data.events.slice(1).map((ev) => (
+      <div className="scroll-list">
+        {rest.map((ev) => (
           <div key={ev.id} className="stark-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <span
                 style={{
                   width: 3,
                   height: 26,
-                  background: '#67E8F9',
-                  opacity: 0.75,
+                  background: ev.color || '#67E8F9',
+                  opacity: 0.85,
                   flexShrink: 0,
                 }}
               />
@@ -71,7 +100,7 @@ export function FamilyCalendarWidget({ data }: { data: FamilyCalendar }) {
                 <div
                   className="human-text"
                   style={{
-                    fontSize: '0.79rem',
+                    fontSize: '0.8rem',
                     fontWeight: 500,
                     color: '#E6FBFF',
                     overflow: 'hidden',
@@ -87,14 +116,14 @@ export function FamilyCalendarWidget({ data }: { data: FamilyCalendar }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    fontSize: '0.68rem',
-                    color: '#8AA9B5',
+                    fontSize: '0.72rem',
+                    color: 'var(--text-secondary)',
                     marginTop: 1,
                   }}
                 >
-                  <span>{formatEventTime(ev.startIso, ev.allDay)}</span>
+                  <span>{formatEventTime(ev.startIso, ev.allDay, nowMs)}</span>
                   {ev.location && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#52707C' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--text-muted)' }}>
                       <MapPin size={10} /> {ev.location}
                     </span>
                   )}

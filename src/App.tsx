@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Wifi } from 'lucide-react';
-import { createInitialTelemetry, tickTelemetry } from './providers/mockTelemetry';
-import type { DashboardTelemetry, TelemetryScenario } from './types/telemetry';
+import { mockTelemetryProvider, type TelemetrySnapshot } from './providers/telemetryProvider';
+import type { TelemetryScenario } from './types/telemetry';
+import { LiveClock } from './components/LiveClock';
 import { SecurityAccessGate } from './components/SecurityAccessGate';
 import { ServerHealthWidget } from './components/ServerHealthWidget';
 import { InternetActivityWidget } from './components/InternetActivityWidget';
@@ -16,24 +17,19 @@ import { WeatherWidget } from './components/WeatherWidget';
 const CADENCE_OPTIONS = [1, 2, 5] as const;
 
 export function App() {
-  // Default straight into HUD for frictionless daily use; LOCK button engages Security Access gate
   const [locked, setLocked] = useState(false);
   const [kiosk, setKiosk] = useState(false);
   const [scenario, setScenario] = useState<TelemetryScenario>('nominal');
   const [paused, setPaused] = useState(false);
   const [cadenceSec, setCadenceSec] = useState<(typeof CADENCE_OPTIONS)[number]>(2);
-  const [telemetry, setTelemetry] = useState<DashboardTelemetry>(() => createInitialTelemetry('nominal'));
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(clockTimer);
-  }, []);
+  const [snapshot, setSnapshot] = useState<TelemetrySnapshot>(() =>
+    mockTelemetryProvider.getInitial('nominal'),
+  );
 
   useEffect(() => {
     if (paused) return;
     const simTimer = window.setInterval(() => {
-      setTelemetry((prev) => tickTelemetry(prev, scenario, cadenceSec));
+      setSnapshot((prev) => mockTelemetryProvider.tick(prev, scenario, cadenceSec));
     }, cadenceSec * 1000);
     return () => window.clearInterval(simTimer);
   }, [paused, scenario, cadenceSec]);
@@ -50,22 +46,26 @@ export function App() {
   const handleToggleScenario = () => {
     const next: TelemetryScenario = scenario === 'nominal' ? 'elevated' : 'nominal';
     setScenario(next);
-    setTelemetry(createInitialTelemetry(next));
+    setSnapshot(mockTelemetryProvider.getInitial(next));
   };
 
   if (locked) {
     return <SecurityAccessGate onUnlock={() => setLocked(false)} />;
   }
 
-  const datePart = now
-    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    .toUpperCase();
-  const timePart = now.toLocaleTimeString('en-GB', {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const telemetry = snapshot.data;
+  const wanColor =
+    telemetry.internet.wanStatus === 'offline'
+      ? '#F43F5E'
+      : telemetry.internet.wanStatus === 'degraded'
+        ? '#F97316'
+        : '#67E8F9';
+  const tailnetColor =
+    telemetry.tailscale.onlineCount === 0
+      ? '#F43F5E'
+      : telemetry.tailscale.onlineCount < telemetry.tailscale.totalCount
+        ? '#67E8F9'
+        : '#4ADE80';
 
   return (
     <div className={`hud-shell ${kiosk ? 'hud-shell--kiosk' : ''}`}>
@@ -76,22 +76,28 @@ export function App() {
           </div>
           <div>
             <h1 className="top-brand-title">A.R.C. HOMELAB</h1>
-            <div className="top-brand-sub mono">MISSION CONTROL DIVISION // NODE 01</div>
+            <div className="top-brand-sub mono">
+              MISSION CONTROL // {snapshot.meta.source.toUpperCase()} MODE
+            </div>
           </div>
         </div>
 
         <div className="top-telemetry mono">
-          <span className="top-telemetry-item">
-            <Wifi size={13} color="#67E8F9" />
-            UPLINK 99.8%
+          {paused && (
+            <span className="paused-banner" role="status" aria-live="polite">
+              <span className="dot dot--orange" />
+              PAUSED · FROZEN TELEMETRY
+            </span>
+          )}
+          <span className="top-telemetry-item" style={{ color: wanColor }}>
+            <Wifi size={13} />
+            WAN {telemetry.internet.wanStatus.toUpperCase()}
           </span>
-          <span className="top-telemetry-item">
-            <Radio size={13} color="#67E8F9" />
-            TAILNET SECURE
+          <span className="top-telemetry-item" style={{ color: tailnetColor }}>
+            <Radio size={13} />
+            TAILNET {telemetry.tailscale.onlineCount}/{telemetry.tailscale.totalCount}
           </span>
-          <span className="top-telemetry-clock">
-            {datePart} // {timePart}
-          </span>
+          <LiveClock />
         </div>
 
         <div className="top-actions">
@@ -102,6 +108,7 @@ export function App() {
                   <button
                     key={sec}
                     type="button"
+                    aria-pressed={cadenceSec === sec}
                     className={`cadence-btn ${cadenceSec === sec ? 'cadence-btn--active' : ''}`}
                     onClick={() => setCadenceSec(sec)}
                   >
@@ -112,11 +119,12 @@ export function App() {
 
               <button
                 type="button"
+                aria-pressed={paused}
                 className={`stark-btn ${paused ? 'stark-btn--orange' : 'stark-btn--cyan'}`}
                 onClick={() => setPaused((p) => !p)}
               >
                 {paused ? <Play size={12} /> : <Pause size={12} />}
-                {paused ? 'PAUSED' : 'ONLINE'}
+                {paused ? 'RESUME' : 'LIVE'}
               </button>
 
               <button type="button" className="stark-btn" onClick={() => setLocked(true)} title="Lock HUD">
@@ -126,8 +134,20 @@ export function App() {
             </>
           )}
 
+          {kiosk && paused && (
+            <button
+              type="button"
+              className="stark-btn stark-btn--orange"
+              onClick={() => setPaused(false)}
+            >
+              <Play size={12} />
+              RESUME
+            </button>
+          )}
+
           <button
             type="button"
+            aria-pressed={kiosk}
             className={`stark-btn ${kiosk ? 'stark-btn--cyan' : ''}`}
             onClick={() => setKiosk((k) => !k)}
             title={kiosk ? 'Exit Kiosk Mode (Esc)' : '100vh Wall-Display Kiosk Mode'}
@@ -166,9 +186,17 @@ export function App() {
 
       {!kiosk && (
         <footer className="hud-footer mono">
-          <span>© A.R.C. HOMELAB // INTERNAL USE ONLY</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#67E8F9' }}>
-            MOCK STREAM ONLINE <span className="dot dot--cyan" />
+          <span>© A.R.C. HOMELAB // {snapshot.meta.source.toUpperCase()} TELEMETRY</span>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              color: paused ? '#F97316' : '#67E8F9',
+            }}
+          >
+            {paused ? 'MOCK STREAM PAUSED' : 'MOCK STREAM LIVE'}{' '}
+            <span className={`dot ${paused ? 'dot--orange' : 'dot--cyan'}`} />
           </span>
         </footer>
       )}

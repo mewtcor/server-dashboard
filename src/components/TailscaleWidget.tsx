@@ -11,8 +11,16 @@ const NODE_COORDS: Array<[number, number]> = [
 ];
 
 export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
-  const hub = data.peers[0];
-  const satellites = data.peers.slice(1, 6);
+  // Prefer an explicit hub/exit/subnet node instead of blindly assuming array index 0
+  const hub =
+    data.peers.find((p) => p.tags?.includes('exit') || p.tags?.includes('subnet')) ??
+    data.peers.find((p) => p.online) ??
+    data.peers[0];
+
+  const others = hub ? data.peers.filter((p) => p.id !== hub.id) : [];
+  const satellites = others.slice(0, 5);
+  const hiddenCount = Math.max(0, others.length - satellites.length);
+  const hubOnline = hub?.online ?? false;
 
   return (
     <HudCard
@@ -26,18 +34,24 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '0.58rem',
-            letterSpacing: '0.16em',
-            color: '#F97316',
+            fontSize: '0.66rem',
+            letterSpacing: '0.12em',
+            color: 'var(--text-secondary)',
             marginBottom: 4,
           }}
         >
-          <span>TAILNET / SCHEMATIC</span>
-          <span>{data.tailnetName.toUpperCase()}</span>
+          <span>TAILNET SCHEMATIC</span>
+          <span style={{ color: '#67E8F9' }}>{data.tailnetName.toUpperCase()}</span>
         </div>
 
-        <svg width="100%" height="134" viewBox="0 0 320 138" style={{ display: 'block' }}>
-          {/* Mesh links */}
+        <svg
+          width="100%"
+          height="130"
+          viewBox="0 0 320 138"
+          role="img"
+          aria-label={`Tailscale mesh topology for ${data.tailnetName}, ${data.onlineCount} of ${data.totalCount} peers online`}
+          style={{ display: 'block' }}
+        >
           {satellites.map((peer, i) => {
             const [x, y] = NODE_COORDS[i] ?? [160, 20];
             const stroke = !peer.online
@@ -57,20 +71,13 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
                   strokeDasharray={peer.connectionType === 'relay' ? '4 4' : undefined}
                   opacity={peer.online ? 0.85 : 0.35}
                 />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={5.5}
-                  fill="#020A0E"
-                  stroke={stroke}
-                  strokeWidth={1.6}
-                />
+                <circle cx={x} cy={y} r={5.5} fill="#020A0E" stroke={stroke} strokeWidth={1.6} />
                 <text
                   x={x}
                   y={y > 85 ? y + 14 : y - 9}
                   textAnchor="middle"
-                  fill={peer.online ? '#E6FBFF' : '#4B6975'}
-                  fontSize="7.8"
+                  fill={peer.online ? '#E6FBFF' : '#7496A4'}
+                  fontSize="8.2"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {peer.hostname}
@@ -79,27 +86,30 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
             );
           })}
 
-          {/* Central Hub Node */}
-          <circle
-            cx={160}
-            cy={64}
-            r={18}
-            fill="rgba(103, 232, 249, 0.14)"
-            stroke="#67E8F9"
-            strokeWidth={1.8}
-          />
-          <circle cx={160} cy={64} r={5} fill="#67E8F9" />
-          <text
-            x={160}
-            y={40}
-            textAnchor="middle"
-            fill="#67E8F9"
-            fontSize="8.2"
-            fontWeight="700"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {hub?.hostname ?? 'arc-node-01'}
-          </text>
+          {hub && (
+            <>
+              <circle
+                cx={160}
+                cy={64}
+                r={18}
+                fill={hubOnline ? 'rgba(103, 232, 249, 0.14)' : 'rgba(148, 163, 184, 0.1)'}
+                stroke={hubOnline ? '#67E8F9' : '#7496A4'}
+                strokeWidth={1.8}
+              />
+              <circle cx={160} cy={64} r={5} fill={hubOnline ? '#67E8F9' : '#7496A4'} />
+              <text
+                x={160}
+                y={40}
+                textAnchor="middle"
+                fill={hubOnline ? '#67E8F9' : '#7496A4'}
+                fontSize="8.4"
+                fontWeight="700"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                {hub.hostname}
+              </text>
+            </>
+          )}
         </svg>
 
         <div
@@ -107,18 +117,18 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '0.58rem',
-            letterSpacing: '0.14em',
-            color: '#7EA3B0',
+            fontSize: '0.64rem',
+            letterSpacing: '0.1em',
+            color: 'var(--text-muted)',
             marginTop: 4,
           }}
         >
           <span>DIRECT: CYAN · DERP: ORANGE</span>
-          <span style={{ color: '#4ADE80' }}>VERIFIED</span>
+          {hiddenCount > 0 ? <span>+{hiddenCount} MORE</span> : <span>{hubOnline ? 'HUB ONLINE' : 'HUB OFFLINE'}</span>}
         </div>
       </div>
 
-      <div className="scroll-list" style={{ maxHeight: 132 }}>
+      <div className="scroll-list">
         {data.peers.map((peer) => (
           <div key={peer.id} className="stark-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -127,18 +137,23 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
                   !peer.online ? 'dot--muted' : peer.connectionType === 'direct' ? 'dot--cyan' : 'dot--orange'
                 }`}
               />
-              <span
-                className="mono"
-                style={{
-                  fontSize: '0.72rem',
-                  color: peer.online ? '#E6FBFF' : '#4B6975',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {peer.hostname}
-              </span>
+              <div style={{ minWidth: 0 }}>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: '0.73rem',
+                    color: peer.online ? '#E6FBFF' : 'var(--text-muted)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {peer.hostname}
+                </div>
+                <div className="mono" style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>
+                  {peer.tailnetIp} · {peer.os}
+                </div>
+              </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
               {peer.online ? (
@@ -146,12 +161,12 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
                   <span className={`tag-outline ${peer.connectionType === 'relay' ? 'tag-outline--orange' : ''}`}>
                     {peer.connectionType === 'direct' ? 'DIRECT' : 'DERP'}
                   </span>
-                  <span className="mono" style={{ fontSize: '0.66rem', color: '#7EA3B0', minWidth: 46, textAlign: 'right' }}>
+                  <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', minWidth: 46, textAlign: 'right' }}>
                     {peer.latencyMs?.toFixed(1)}ms
                   </span>
                 </>
               ) : (
-                <span className="mono" style={{ fontSize: '0.64rem', color: '#4B6975' }}>
+                <span className="mono" style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>
                   {peer.lastSeen ?? 'OFFLINE'}
                 </span>
               )}

@@ -22,11 +22,11 @@ export function SecurityAccessGate({ onUnlock }: SecurityAccessGateProps) {
         <Cpu size={30} strokeWidth={1.7} />
       </div>
       <div className="access-brand">A.R.C. // HOME LAB SYSTEMS</div>
-      <h1 className="access-title">SECURITY ACCESS</h1>
+      <h1 className="access-title">HUD STANDBY</h1>
       <p className="access-sub">
-        AUTHORIZED PERSONNEL ONLY // HOME SERVER MISSION CONTROL //
+        HOME SERVER MISSION CONTROL // VISUAL LOCK SCREEN //
         <br />
-        {scanning ? 'BIOMETRIC HANDSHAKE VERIFIED — INITIALIZING HUD...' : 'TELEMETRY HANDSHAKE REQUIRED'}
+        {scanning ? 'INITIALIZING TELEMETRY HUD...' : 'CLICK TO RESUME MISSION CONTROL DISPLAY'}
       </p>
 
       <button

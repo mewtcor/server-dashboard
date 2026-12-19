@@ -1,4 +1,11 @@
 import { Power } from 'lucide-react';
+import {
+  SERVER_THRESHOLDS,
+  evaluateCpuSeverity,
+  evaluateRamSeverity,
+  evaluateTempSeverity,
+  getSeverityColor,
+} from '../lib/thresholds';
 import type { ServerHealth, TelemetryScenario } from '../types/telemetry';
 import { SparklineChart } from './SparklineChart';
 
@@ -17,7 +24,7 @@ function formatUptime(totalSeconds: number): string {
 
 function ringProps(radius: number, pct: number) {
   const c = 2 * Math.PI * radius;
-  const clamped = Math.min(1, Math.max(0.02, pct / 100));
+  const clamped = Math.min(1, Math.max(0, pct / 100));
   return {
     strokeDasharray: c,
     strokeDashoffset: c * (1 - clamped),
@@ -26,11 +33,15 @@ function ringProps(radius: number, pct: number) {
 
 export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerHealthWidgetProps) {
   const memPct = (data.memoryUsedGb / Math.max(1, data.memoryTotalGb)) * 100;
-  const tempPct = Math.min(100, (data.cpuTempC / 95) * 100);
+  const tempPct = Math.min(100, (data.cpuTempC / SERVER_THRESHOLDS.tempScaleMax) * 100);
 
-  const cpuColor = data.cpuPercent >= 85 ? '#F43F5E' : data.cpuPercent >= 65 ? '#F97316' : '#67E8F9';
-  const memColor = memPct >= 88 ? '#F43F5E' : memPct >= 75 ? '#F97316' : '#38BDF8';
-  const tempColor = data.cpuTempC >= 80 ? '#F43F5E' : data.cpuTempC >= 68 ? '#F97316' : '#22D3EE';
+  const cpuLevel = evaluateCpuSeverity(data.cpuPercent);
+  const ramLevel = evaluateRamSeverity(data.memoryUsedGb, data.memoryTotalGb);
+  const tempLevel = evaluateTempSeverity(data.cpuTempC);
+
+  const cpuColor = getSeverityColor(cpuLevel);
+  const memColor = ramLevel === 'nominal' ? '#38BDF8' : getSeverityColor(ramLevel);
+  const tempColor = tempLevel === 'nominal' ? '#22D3EE' : getSeverityColor(tempLevel);
 
   const isCritical = data.status === 'critical';
   const isElevated = data.status === 'elevated';
@@ -58,15 +69,17 @@ export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerH
         </span>
       </div>
 
-      <div className="reactor-stage" aria-label="Multi-ring CPU, Memory, and Thermal gauge">
+      <div
+        className="reactor-stage"
+        role="img"
+        aria-label={`Server health rings: CPU ${data.cpuPercent.toFixed(1)}%, Memory ${memPct.toFixed(0)}%, Temperature ${data.cpuTempC.toFixed(1)}°C`}
+      >
         <span className="reactor-orbit-outer" aria-hidden="true" />
         <svg className="reactor-svg" viewBox="0 0 220 220">
-          {/* Track rings */}
           <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(103, 232, 249, 0.1)" strokeWidth="8" />
           <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(56, 189, 248, 0.1)" strokeWidth="7" />
           <circle cx="110" cy="110" r="60" fill="none" stroke="rgba(34, 211, 238, 0.1)" strokeWidth="6" />
 
-          {/* Live arcs */}
           <circle
             className="reactor-arc"
             cx="110"
@@ -117,19 +130,19 @@ export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerH
 
       <div className="reactor-legend mono">
         <div className="reactor-metric-chip">
-          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>OUTER · CPU</span>
+          <span className="metric-chip-label">OUTER · CPU</span>
           <span style={{ fontSize: '0.86rem', fontWeight: 700, color: cpuColor }}>
             {data.cpuPercent.toFixed(1)}%
           </span>
         </div>
         <div className="reactor-metric-chip">
-          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>MID · RAM</span>
+          <span className="metric-chip-label">MID · RAM ({Math.round(memPct)}%)</span>
           <span style={{ fontSize: '0.86rem', fontWeight: 700, color: memColor }}>
             {data.memoryUsedGb.toFixed(1)}/{data.memoryTotalGb}G
           </span>
         </div>
         <div className="reactor-metric-chip">
-          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>INNER · TEMP</span>
+          <span className="metric-chip-label">INNER · TEMP (/{SERVER_THRESHOLDS.tempScaleMax}°)</span>
           <span style={{ fontSize: '0.86rem', fontWeight: 700, color: tempColor }}>
             {data.cpuTempC.toFixed(1)}°C
           </span>
@@ -141,6 +154,7 @@ export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerH
           series={[{ id: 'core-cpu', values: data.cpuHistory, color: cpuColor, fillOpacity: 0.22 }]}
           height={46}
           maxValue={100}
+          ariaLabel={`CPU load history, currently ${data.cpuPercent.toFixed(1)}%`}
           labels={[
             `LOAD ${data.loadAverage.map((n) => n.toFixed(2)).join(' / ')}`,
             `UPTIME ${formatUptime(data.uptimeSeconds)}`,

@@ -3,44 +3,61 @@ import type { PiholeStats } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 export function PiholeWidget({ data }: { data: PiholeStats }) {
-  const topBlocked = data.topBlockedDomains[0];
-  const isDegraded = data.status !== 'enabled';
-  const shieldIntegrity = data.status === 'enabled' ? 99 : data.status === 'degraded' ? 76 : 0;
+  const isDisabled = data.status === 'disabled';
+  const isDegraded = data.status === 'degraded';
+  const cardState = isDisabled ? 'stark-card--alert' : isDegraded ? 'stark-card--warn' : '';
+  const statusColor = isDisabled ? '#F43F5E' : isDegraded ? '#F97316' : '#67E8F9';
+
+  const blockedPct = Math.min(100, Math.max(0, data.percentBlocked));
+  const maxBar = Math.max(1, ...data.timeline.map((b) => b.total));
+  const activeDomain =
+    data.topBlockedDomains[data.queriesToday % Math.max(1, data.topBlockedDomains.length)] ??
+    data.topBlockedDomains[0];
 
   return (
     <HudCard
       title="PI-HOLE // DNS"
       icon={<ShieldAlert size={14} />}
-      className={isDegraded ? 'stark-card--warn' : ''}
-      rightMeta={
-        <span style={{ color: isDegraded ? '#F97316' : '#67E8F9' }}>
-          {data.status === 'enabled' ? 'ACTIVE' : data.status.toUpperCase()}
-        </span>
-      }
+      className={cardState}
+      rightMeta={<span style={{ color: statusColor }}>{data.status === 'enabled' ? 'ACTIVE' : data.status.toUpperCase()}</span>}
     >
-      <div className="tbar-group">
-        <div>
-          <div className="tbar-head mono">
-            <span style={{ color: '#8AA9B5' }}>QUERIES BLOCKED</span>
-            <span style={{ color: '#67E8F9', fontWeight: 700 }}>{data.percentBlocked.toFixed(1)}%</span>
-          </div>
-          <div className="tbar-track">
-            <div className="tbar-fill tbar-fill--cyan" style={{ width: `${Math.min(100, data.percentBlocked * 2.2)}%` }} />
-          </div>
+      <div>
+        <div className="tbar-head mono">
+          <span style={{ color: 'var(--text-secondary)' }}>BLOCKED RATE (0–100%)</span>
+          <span style={{ color: '#67E8F9', fontWeight: 700 }}>{blockedPct.toFixed(1)}%</span>
         </div>
+        <div className="tbar-track">
+          <div className="tbar-fill tbar-fill--cyan" style={{ width: `${blockedPct}%` }} />
+        </div>
+      </div>
 
-        <div>
-          <div className="tbar-head mono">
-            <span style={{ color: '#8AA9B5' }}>GRAVITY SHIELD</span>
-            <span style={{ color: isDegraded ? '#F97316' : '#38BDF8', fontWeight: 700 }}>{shieldIntegrity}%</span>
-          </div>
-          <div className="tbar-track">
+      {/* Real 16-bucket hourly DNS query vs blocked timeline */}
+      <div
+        className="chart-frame"
+        role="img"
+        aria-label={`DNS query timeline across ${data.timeline.length} hours`}
+        style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 42, padding: '6px 6px 4px' }}
+      >
+        {data.timeline.map((bucket) => {
+          const totalH = Math.max(8, Math.round((bucket.total / maxBar) * 100));
+          const blockedH = Math.round((bucket.blocked / Math.max(1, bucket.total)) * 100);
+          return (
             <div
-              className={`tbar-fill ${isDegraded ? 'tbar-fill--orange' : 'tbar-fill--slate'}`}
-              style={{ width: `${shieldIntegrity}%` }}
-            />
-          </div>
-        </div>
+              key={bucket.timestamp}
+              title={`${bucket.timestamp}: ${bucket.total} queries (${bucket.blocked} blocked)`}
+              style={{
+                flex: 1,
+                height: `${totalH}%`,
+                background: 'rgba(103, 232, 249, 0.25)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <div style={{ height: `${blockedH}%`, background: '#67E8F9' }} />
+            </div>
+          );
+        })}
       </div>
 
       <div
@@ -48,19 +65,20 @@ export function PiholeWidget({ data }: { data: PiholeStats }) {
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          fontSize: '0.65rem',
-          color: '#8AA9B5',
+          fontSize: '0.68rem',
+          color: 'var(--text-secondary)',
         }}
       >
-        <span>TOTAL {data.queriesToday.toLocaleString()}</span>
-        <span>BLOCKED {data.blockedToday.toLocaleString()}</span>
+        <span>Q {data.queriesToday.toLocaleString()}</span>
+        <span>BLK {data.blockedToday.toLocaleString()}</span>
+        <span>{data.activeClients} CLIENTS</span>
       </div>
 
       <div
         className="mono"
-        style={{ fontSize: '0.66rem', color: '#67E8F9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        style={{ fontSize: '0.68rem', color: '#67E8F9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
       >
-        &gt; drop {topBlocked?.domain ?? 'ad-telemetry'} ({topBlocked?.hits ?? 0})
+        &gt; drop {activeDomain?.domain ?? 'none'} ({activeDomain?.hits ?? 0})
         <span className="cursor-blink">_</span>
       </div>
     </HudCard>

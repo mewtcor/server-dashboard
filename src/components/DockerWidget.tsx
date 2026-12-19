@@ -19,7 +19,7 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
         </span>
       }
     >
-      <div className="armor-list" role="listbox" aria-label="Docker containers">
+      <div className="armor-list" role="group" aria-label="Docker containers">
         {data.containers.map((c) => {
           const isSelected = selected?.id === c.id;
           const isUnhealthy = c.state === 'unhealthy' || c.state === 'restarting';
@@ -36,14 +36,13 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
             <button
               key={c.id}
               type="button"
-              role="option"
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               className={`armor-item ${isSelected ? 'armor-item--selected' : ''} ${isUnhealthy ? 'armor-item--alert' : ''}`}
               onClick={() => setSelectedId(c.id)}
             >
               <div className="armor-item__top">
                 <span className="armor-item__name">{c.name}</span>
-                <span className={`dot ${dotClass}`} />
+                <span className={`dot ${dotClass}`} aria-hidden="true" />
               </div>
               <div className="armor-item__meta mono">
                 {c.state === 'running' ? `Up ${c.uptime}` : c.state.toUpperCase()} · {c.memoryMb} MB ·{' '}
@@ -63,13 +62,16 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
             borderTop: '1px solid rgba(103, 232, 249, 0.12)',
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '0.63rem',
-            letterSpacing: '0.08em',
-            color: '#8AA9B5',
+            fontSize: '0.68rem',
+            letterSpacing: '0.06em',
+            color: 'var(--text-secondary)',
           }}
         >
           <span>
-            CPU <strong style={{ color: selected.cpuPercent >= 35 ? '#F97316' : '#67E8F9' }}>{selected.cpuPercent.toFixed(1)}%</strong>
+            CPU{' '}
+            <strong style={{ color: selected.cpuPercent >= 35 ? '#F97316' : '#67E8F9' }}>
+              {selected.cpuPercent.toFixed(1)}%
+            </strong>
           </span>
           <span>
             MEM <strong style={{ color: '#E6FBFF' }}>{selected.memoryMb} MB</strong>

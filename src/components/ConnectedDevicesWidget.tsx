@@ -37,13 +37,12 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
       icon={<Wifi size={14} />}
       rightMeta={`${data.onlineCount}/${data.totalKnown} LAN`}
     >
-      <div className="filter-strip" role="tablist" aria-label="Filter LAN devices">
+      <div className="filter-strip" role="group" aria-label="Filter LAN devices by category">
         {FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
-            role="tab"
-            aria-selected={filter === f.id}
+            aria-pressed={filter === f.id}
             className={`filter-tab ${filter === f.id ? 'filter-tab--active' : ''}`}
             onClick={() => setFilter(f.id)}
           >
@@ -52,7 +51,7 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
         ))}
       </div>
 
-      <div className="scroll-list" style={{ maxHeight: 164 }}>
+      <div className="scroll-list">
         {visible.map((device) => (
           <div key={device.id} className="stark-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -60,17 +59,18 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
                 className={`dot ${
                   device.status === 'new' ? 'dot--cyan' : device.status === 'online' ? 'dot--green' : 'dot--muted'
                 }`}
+                aria-hidden="true"
               />
-              <span style={{ color: '#52707C', display: 'inline-flex' }}>
+              <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }} aria-hidden="true">
                 {categoryIcon(device.category)}
               </span>
               <div style={{ minWidth: 0 }}>
                 <div
                   className="human-text"
                   style={{
-                    fontSize: '0.78rem',
+                    fontSize: '0.8rem',
                     fontWeight: 500,
-                    color: device.status === 'idle' ? '#8AA9B5' : '#E6FBFF',
+                    color: device.status === 'idle' ? 'var(--text-secondary)' : '#E6FBFF',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -78,7 +78,7 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
                 >
                   {device.name}
                 </div>
-                <div className="mono" style={{ fontSize: '0.62rem', color: '#52707C' }}>
+                <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                   {device.ip}
                 </div>
               </div>
@@ -86,10 +86,10 @@ export function ConnectedDevicesWidget({ data }: { data: ConnectedDevicesSummary
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
               {device.status === 'new' && <span className="tag-outline">NEW</span>}
-              <span title={device.connection} style={{ color: '#67E8F9', display: 'inline-flex', opacity: 0.8 }}>
+              <span title={device.connection} style={{ color: '#67E8F9', display: 'inline-flex', opacity: 0.85 }}>
                 {device.connection === 'ethernet' ? <Cable size={12} /> : <Wifi size={12} />}
               </span>
-              <span className="mono" style={{ fontSize: '0.62rem', color: '#8AA9B5', minWidth: 40, textAlign: 'right' }}>
+              <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', minWidth: 44, textAlign: 'right' }}>
                 {device.lastSeen}
               </span>
             </div>

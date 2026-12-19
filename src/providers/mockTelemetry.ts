@@ -1,4 +1,6 @@
+import { evaluateServerStatus, evaluateVolumeHealth } from '../lib/thresholds';
 import type {
+  ConnectedDevice,
   DashboardTelemetry,
   DockerContainer,
   StorageVolume,
@@ -38,59 +40,65 @@ function buildCalendarEvents(): DashboardTelemetry['calendar'] {
     return d.toISOString();
   };
 
+  const events = [
+    {
+      id: 'evt-1',
+      title: 'Soccer Practice — North Field',
+      startIso: inMinutes(42),
+      endIso: inMinutes(102),
+      allDay: false,
+      member: 'Kids',
+      color: '#67E8F9',
+      location: 'West Park Pitch 3',
+    },
+    {
+      id: 'evt-2',
+      title: 'Family Dinner & Movie Night',
+      startIso: inMinutes(165),
+      endIso: inMinutes(285),
+      allDay: false,
+      member: 'Everyone',
+      color: '#38BDF8',
+      location: 'Home Theater',
+    },
+    {
+      id: 'evt-3',
+      title: 'Homelab Backup Snapshot Window',
+      startIso: inDaysAt(1, 2, 0),
+      endIso: inDaysAt(1, 3, 0),
+      allDay: false,
+      member: 'System',
+      color: '#A78BFA',
+      location: 'NAS Vault',
+    },
+    {
+      id: 'evt-4',
+      title: 'Piano Recital Rehearsal',
+      startIso: inDaysAt(1, 16, 30),
+      endIso: inDaysAt(1, 17, 45),
+      allDay: false,
+      member: 'Alex',
+      color: '#2DD4BF',
+      location: 'Community Hall',
+    },
+    {
+      id: 'evt-5',
+      title: 'Weekend Farmers Market',
+      startIso: inDaysAt(2, 9, 0),
+      endIso: inDaysAt(2, 13, 0),
+      allDay: true,
+      member: 'Everyone',
+      color: '#4ADE80',
+      location: 'Harbor Pavilion',
+    },
+  ];
+
+  const todayKey = now.toDateString();
+  const todayCount = events.filter((e) => new Date(e.startIso).toDateString() === todayKey).length;
+
   return {
-    todayCount: 3,
-    events: [
-      {
-        id: 'evt-1',
-        title: 'Soccer Practice — North Field',
-        startIso: inMinutes(42),
-        endIso: inMinutes(102),
-        allDay: false,
-        member: 'Kids',
-        color: '#38BDF8',
-        location: 'West Park Pitch 3',
-      },
-      {
-        id: 'evt-2',
-        title: 'Family Dinner & Movie Night',
-        startIso: inMinutes(165),
-        endIso: inMinutes(285),
-        allDay: false,
-        member: 'Everyone',
-        color: '#2DD4BF',
-        location: 'Home Theater',
-      },
-      {
-        id: 'evt-3',
-        title: 'Homelab Backup Snapshot Window',
-        startIso: inDaysAt(1, 2, 0),
-        endIso: inDaysAt(1, 3, 0),
-        allDay: false,
-        member: 'System',
-        color: '#A78BFA',
-        location: 'NAS Vault',
-      },
-      {
-        id: 'evt-4',
-        title: 'Piano Recital Rehearsal',
-        startIso: inDaysAt(1, 16, 30),
-        endIso: inDaysAt(1, 17, 45),
-        allDay: false,
-        member: 'Alex',
-        color: '#F59E0B',
-        location: 'Community Hall',
-      },
-      {
-        id: 'evt-5',
-        title: 'Weekend Farmers Market',
-        startIso: inDaysAt(2, 9, 0),
-        allDay: true,
-        member: 'Everyone',
-        color: '#22C55E',
-        location: 'Harbor Pavilion',
-      },
-    ],
+    todayCount,
+    events,
   };
 }
 
@@ -129,14 +137,14 @@ function buildPiholeTimeline(scenario: TelemetryScenario) {
 }
 
 function buildStorageVolumes(scenario: TelemetryScenario): StorageVolume[] {
-  const volumes: StorageVolume[] = [
+  const raw: StorageVolume[] = [
     {
       id: 'vol-root',
       label: 'System NVMe',
       mountPath: '/',
       usedGb: scenario === 'elevated' ? 392 : 218,
       totalGb: 512,
-      health: scenario === 'elevated' ? 'warning' : 'healthy',
+      health: 'healthy',
       fsType: 'ext4',
     },
     {
@@ -145,7 +153,7 @@ function buildStorageVolumes(scenario: TelemetryScenario): StorageVolume[] {
       mountPath: '/mnt/external',
       usedGb: scenario === 'elevated' ? 3680 : 2460,
       totalGb: 4000,
-      health: scenario === 'elevated' ? 'critical' : 'healthy',
+      health: 'healthy',
       fsType: 'ext4',
     },
     {
@@ -154,11 +162,11 @@ function buildStorageVolumes(scenario: TelemetryScenario): StorageVolume[] {
       mountPath: '/mnt/nas-vault',
       usedGb: 5840,
       totalGb: 8000,
-      health: 'warning',
+      health: 'healthy',
       fsType: 'zfs',
     },
   ];
-  return volumes;
+  return raw.map((v) => ({ ...v, health: evaluateVolumeHealth(v) }));
 }
 
 function buildDockerContainers(scenario: TelemetryScenario): DockerContainer[] {
@@ -244,6 +252,21 @@ function buildDockerContainers(scenario: TelemetryScenario): DockerContainer[] {
   ];
 }
 
+function buildDevices(): ConnectedDevice[] {
+  return [
+    { id: 'd1', name: 'homelab-core', ip: '192.168.1.10', category: 'infrastructure', status: 'online', connection: 'ethernet', lastSeen: 'now' },
+    { id: 'd2', name: 'studio-workstation', ip: '192.168.1.24', category: 'workstation', status: 'online', connection: 'ethernet', lastSeen: 'now' },
+    { id: 'd3', name: 'living-room-tv', ip: '192.168.1.41', category: 'media', status: 'online', connection: 'wifi', lastSeen: 'now' },
+    { id: 'd4', name: 'mobile-primary', ip: '192.168.1.52', category: 'mobile', status: 'online', connection: 'wifi', lastSeen: 'now' },
+    { id: 'd5', name: 'nas-storage-01', ip: '192.168.1.12', category: 'infrastructure', status: 'online', connection: 'ethernet', lastSeen: 'now' },
+    { id: 'd6', name: 'tablet-den', ip: '192.168.1.63', category: 'mobile', status: 'idle', connection: 'wifi', lastSeen: '6m ago' },
+    { id: 'd7', name: 'thermostat-hall', ip: '192.168.1.88', category: 'iot', status: 'online', connection: 'wifi', lastSeen: 'now' },
+    { id: 'd8', name: 'doorbell-cam', ip: '192.168.1.91', category: 'iot', status: 'online', connection: 'wifi', lastSeen: 'now' },
+    { id: 'd9', name: 'laptop-guest', ip: '192.168.1.104', category: 'workstation', status: 'new', connection: 'wifi', lastSeen: '2m ago' },
+    { id: 'd10', name: 'console-lounge', ip: '192.168.1.45', category: 'media', status: 'idle', connection: 'ethernet', lastSeen: '19m ago' },
+  ];
+}
+
 export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'): DashboardTelemetry {
   const samples = buildInitialSamples(scenario);
   const latestSample = samples[samples.length - 1];
@@ -252,6 +275,7 @@ export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'):
   const blockedToday = timeline.reduce((acc, item) => acc + item.blocked, 0);
   const volumes = buildStorageVolumes(scenario);
   const containers = buildDockerContainers(scenario);
+  const devices = buildDevices();
 
   const cpuBase = scenario === 'elevated' ? 78 : 29;
   let cpuCursor = cpuBase;
@@ -260,9 +284,17 @@ export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'):
     return cpuCursor;
   });
 
+  const cpuPercent = cpuHistory[cpuHistory.length - 1];
+  const cpuTempC = scenario === 'elevated' ? 76.4 : 48.2;
+  const memoryUsedGb = scenario === 'elevated' ? 26.4 : 13.8;
+  const memoryTotalGb = 32;
+
   const running = containers.filter((c) => c.state === 'running').length;
   const unhealthy = containers.filter((c) => c.state === 'unhealthy' || c.state === 'restarting').length;
   const stopped = containers.filter((c) => c.state === 'exited').length;
+
+  const onlineDevices = devices.filter((d) => d.status !== 'idle').length;
+  const idleDevices = devices.length - onlineDevices;
 
   return {
     pihole: {
@@ -271,7 +303,7 @@ export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'):
       blockedToday,
       percentBlocked: round1((blockedToday / Math.max(1, queriesToday)) * 100),
       domainsOnBlocklist: 194820,
-      activeClients: 23,
+      activeClients: onlineDevices,
       timeline,
       topBlockedDomains: [
         { domain: 'telemetry.ad-grid.example', hits: 1482 },
@@ -281,32 +313,21 @@ export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'):
       ],
     },
     devices: {
-      totalKnown: 26,
-      onlineCount: 19,
-      idleCount: 7,
-      devices: [
-        { id: 'd1', name: 'homelab-core', ip: '192.168.1.10', category: 'infrastructure', status: 'online', connection: 'ethernet', lastSeen: 'now' },
-        { id: 'd2', name: 'studio-workstation', ip: '192.168.1.24', category: 'workstation', status: 'online', connection: 'ethernet', lastSeen: 'now' },
-        { id: 'd3', name: 'living-room-tv', ip: '192.168.1.41', category: 'media', status: 'online', connection: 'wifi', lastSeen: 'now' },
-        { id: 'd4', name: 'mobile-primary', ip: '192.168.1.52', category: 'mobile', status: 'online', connection: 'wifi', lastSeen: 'now' },
-        { id: 'd5', name: 'nas-storage-01', ip: '192.168.1.12', category: 'infrastructure', status: 'online', connection: 'ethernet', lastSeen: 'now' },
-        { id: 'd6', name: 'tablet-den', ip: '192.168.1.63', category: 'mobile', status: 'idle', connection: 'wifi', lastSeen: '6m ago' },
-        { id: 'd7', name: 'thermostat-hall', ip: '192.168.1.88', category: 'iot', status: 'online', connection: 'wifi', lastSeen: 'now' },
-        { id: 'd8', name: 'doorbell-cam', ip: '192.168.1.91', category: 'iot', status: 'online', connection: 'wifi', lastSeen: 'now' },
-        { id: 'd9', name: 'laptop-guest', ip: '192.168.1.104', category: 'workstation', status: 'new', connection: 'wifi', lastSeen: '2m ago' },
-        { id: 'd10', name: 'console-lounge', ip: '192.168.1.45', category: 'media', status: 'idle', connection: 'ethernet', lastSeen: '19m ago' },
-      ],
+      totalKnown: devices.length,
+      onlineCount: onlineDevices,
+      idleCount: idleDevices,
+      devices,
     },
     server: {
       hostname: 'arc-node-01',
       uptimeSeconds: 18 * 86400 + 6 * 3600 + 42 * 60,
-      cpuPercent: cpuHistory[cpuHistory.length - 1],
-      cpuTempC: scenario === 'elevated' ? 76.4 : 48.2,
-      memoryUsedGb: scenario === 'elevated' ? 26.4 : 13.8,
-      memoryTotalGb: 32,
+      cpuPercent,
+      cpuTempC,
+      memoryUsedGb,
+      memoryTotalGb,
       loadAverage: scenario === 'elevated' ? [4.82, 4.15, 3.44] : [1.14, 1.02, 0.94],
       cpuHistory,
-      status: scenario === 'elevated' ? 'elevated' : 'nominal',
+      status: evaluateServerStatus(cpuPercent, memoryUsedGb, memoryTotalGb, cpuTempC),
     },
     internet: {
       wanStatus: scenario === 'elevated' ? 'degraded' : 'online',
@@ -378,15 +399,14 @@ export function tickTelemetry(
 ): DashboardTelemetry {
   const isElevated = scenario === 'elevated';
 
-  // Server Health
+  // Server Health — uses shared threshold evaluator so ring colors & overall status always match
   const nextCpu = round1(drift(prev.server.cpuPercent, isElevated ? 81 : 31, isElevated ? 7.5 : 4.5, 6, 98));
   const nextTemp = round1(drift(prev.server.cpuTempC, isElevated ? 77.5 : 48.5, 1.4, 34, 89));
   const nextMem = round1(drift(prev.server.memoryUsedGb, isElevated ? 26.8 : 14.1, 0.35, 6, 30.8));
   const nextCpuHistory = [...prev.server.cpuHistory.slice(1), nextCpu];
-  const serverStatus =
-    nextCpu > 88 || nextTemp > 82 ? 'critical' : nextCpu > 65 || nextTemp > 68 ? 'elevated' : 'nominal';
+  const serverStatus = evaluateServerStatus(nextCpu, nextMem, prev.server.memoryTotalGb, nextTemp);
 
-  // Internet Activity
+  // Internet Activity — full floating-point accumulation (only rounded on display)
   const nextDl = round1(drift(prev.internet.downloadMbps, isElevated ? 690 : 225, isElevated ? 68 : 34, 18, 950));
   const nextUl = round1(drift(prev.internet.uploadMbps, isElevated ? 145 : 46, isElevated ? 24 : 11, 6, 290));
   const nextLatency = round1(drift(prev.internet.latencyMs, isElevated ? 46 : 11.5, isElevated ? 6.5 : 1.4, 6, 120));
@@ -400,9 +420,10 @@ export function tickTelemetry(
     },
   ];
 
-  // Pi-hole incremental queries
-  const addedQueries = Math.floor(Math.random() * (isElevated ? 42 : 18)) + 4;
-  const addedBlocked = Math.floor(addedQueries * (isElevated ? 0.34 : 0.25));
+  // Pi-hole incremental queries scaled proportionally to stepSeconds
+  const rateScale = Math.max(0.5, stepSeconds / 2);
+  const addedQueries = Math.max(1, Math.round((Math.random() * (isElevated ? 34 : 14) + 4) * rateScale));
+  const addedBlocked = Math.round(addedQueries * (isElevated ? 0.34 : 0.25));
   const nextQueriesToday = prev.pihole.queriesToday + addedQueries;
   const nextBlockedToday = prev.pihole.blockedToday + addedBlocked;
   const nextTimeline = [...prev.pihole.timeline];
@@ -412,6 +433,10 @@ export function tickTelemetry(
     total: lastBucket.total + addedQueries,
     blocked: lastBucket.blocked + addedBlocked,
   };
+  const dropIdx = Math.floor(Math.random() * prev.pihole.topBlockedDomains.length);
+  const nextTopBlocked = prev.pihole.topBlockedDomains.map((item, idx) =>
+    idx === dropIdx ? { ...item, hits: item.hits + Math.max(1, Math.round(addedBlocked * 0.4)) } : item,
+  );
 
   // Docker container live micro-fluctuations
   const nextContainers = prev.docker.containers.map((c) => {
@@ -457,8 +482,8 @@ export function tickTelemetry(
       uploadMbps: nextUl,
       latencyMs: nextLatency,
       jitterMs: nextJitter,
-      dailyDownloadGb: round1(prev.internet.dailyDownloadGb + (nextDl * stepSeconds) / 8000),
-      dailyUploadGb: round1(prev.internet.dailyUploadGb + (nextUl * stepSeconds) / 8000),
+      dailyDownloadGb: prev.internet.dailyDownloadGb + (nextDl * stepSeconds) / 8000,
+      dailyUploadGb: prev.internet.dailyUploadGb + (nextUl * stepSeconds) / 8000,
       samples: nextSamples,
     },
     pihole: {
@@ -468,6 +493,7 @@ export function tickTelemetry(
       blockedToday: nextBlockedToday,
       percentBlocked: round1((nextBlockedToday / Math.max(1, nextQueriesToday)) * 100),
       timeline: nextTimeline,
+      topBlockedDomains: nextTopBlocked,
     },
     docker: {
       ...prev.docker,

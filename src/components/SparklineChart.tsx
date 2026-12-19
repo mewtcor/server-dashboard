@@ -10,6 +10,7 @@ interface SparklineChartProps {
   height?: number;
   maxValue?: number;
   labels?: [string, string];
+  ariaLabel?: string;
 }
 
 function buildPaths(values: number[], width: number, height: number, maxVal: number) {
@@ -30,7 +31,7 @@ function buildPaths(values: number[], width: number, height: number, maxVal: num
   return { line, area, last };
 }
 
-export function SparklineChart({ series, height = 96, maxValue, labels }: SparklineChartProps) {
+export function SparklineChart({ series, height = 96, maxValue, labels, ariaLabel }: SparklineChartProps) {
   const width = 360;
   const computedMax =
     maxValue ??
@@ -46,6 +47,8 @@ export function SparklineChart({ series, height = 96, maxValue, labels }: Sparkl
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
+        role="img"
+        aria-label={ariaLabel ?? 'Telemetry trend chart'}
         style={{ display: 'block', overflow: 'visible' }}
       >
         <defs>
@@ -57,7 +60,6 @@ export function SparklineChart({ series, height = 96, maxValue, labels }: Sparkl
           ))}
         </defs>
 
-        {/* Subtle horizontal HUD guide lines */}
         {[0.25, 0.5, 0.75].map((r) => (
           <line
             key={r}
@@ -106,8 +108,8 @@ export function SparklineChart({ series, height = 96, maxValue, labels }: Sparkl
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '0.64rem',
-            color: '#64748B',
+            fontSize: '0.68rem',
+            color: 'var(--text-muted)',
             marginTop: 4,
           }}
         >
