@@ -374,6 +374,172 @@ body {
 }
 
 /* =========================================================
+   TOP SERVICES LAUNCHPAD (ALWAYS ACCESSIBLE)
+   ========================================================= */
+.launchpad-wrap {
+  width: 100%;
+  max-width: 1860px;
+  margin: 0 auto;
+  padding: 14px 22px 0;
+}
+
+.hud-shell--kiosk .launchpad-wrap {
+  padding: 8px 16px 0;
+}
+
+.launchpad-bar {
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.launchpad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.launchpad-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.launchpad-count {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+.launchpad-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.launchpad-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-dim);
+}
+
+.launchpad-search:focus-within {
+  border-color: var(--cyan);
+}
+
+.launchpad-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  width: 165px;
+}
+
+.launchpad-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.launchpad-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 1520px) {
+  .launchpad-grid {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  }
+}
+
+.service-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 11px;
+  background: var(--bg-inset);
+  border: 1px solid rgba(103, 232, 249, 0.14);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: border-color 180ms var(--ease-hud), background 180ms var(--ease-hud), transform 160ms var(--ease-hud);
+}
+
+.service-tile:hover {
+  border-color: var(--cyan);
+  background: rgba(103, 232, 249, 0.08);
+  transform: translateY(-1px);
+}
+
+.service-tile--offline {
+  border-color: rgba(244, 63, 94, 0.36);
+}
+
+.service-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.service-tile__icon {
+  color: var(--cyan);
+  display: inline-flex;
+  align-items: center;
+}
+
+.service-tile__badge {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  padding: 1px 4px;
+}
+
+.service-tile__bottom {
+  min-width: 0;
+}
+
+.service-tile__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ecfeff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-tile__arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: color 160ms var(--ease-hud), transform 160ms var(--ease-hud);
+}
+
+.service-tile:hover .service-tile__arrow {
+  color: var(--cyan);
+  transform: translate(1px, -1px);
+}
+
+.service-tile__sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* =========================================================
    3-COLUMN TACTICAL MISSION LAYOUT
    ========================================================= */
 .mission-grid {

@@ -1,6 +1,7 @@
 export type TelemetryScenario = 'nominal' | 'elevated';
 export type TelemetrySource = 'mock' | 'live';
 export type ModuleKey =
+  | 'services'
   | 'pihole'
   | 'devices'
   | 'server'
@@ -10,6 +11,19 @@ export type ModuleKey =
   | 'weather'
   | 'tailscale'
   | 'storage';
+
+export interface ServiceLink {
+  id: string;
+  name: string;
+  category: 'network' | 'media' | 'server';
+  icon: string;
+  port?: string;
+  subtitle?: string;
+  description?: string;
+  lanUrl: string;
+  tailnetUrl: string;
+  status: 'online' | 'offline' | 'unknown';
+}
 
 export interface ModuleStatus {
   source: TelemetrySource;
@@ -154,6 +168,7 @@ export interface StorageSummary {
 }
 
 export interface DashboardTelemetry {
+  services: ServiceLink[];
   pihole: PiholeStats;
   devices: ConnectedDevicesSummary;
   server: ServerHealth;

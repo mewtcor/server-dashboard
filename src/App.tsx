@@ -3,6 +3,7 @@ import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Server, Wifi } fro
 import { fetchLiveTelemetry, mockTelemetryProvider } from './providers/telemetryProvider';
 import type { TelemetryScenario, TelemetrySnapshot } from './types/telemetry';
 import { LiveClock } from './components/LiveClock';
+import { ServicesLaunchpad } from './components/ServicesLaunchpad';
 import { SecurityAccessGate } from './components/SecurityAccessGate';
 import { ServerHealthWidget } from './components/ServerHealthWidget';
 import { InternetActivityWidget } from './components/InternetActivityWidget';
@@ -83,13 +84,14 @@ export function App() {
   }
 
   const telemetry = snapshot.data;
+  const totalModulesCount = Object.keys(snapshot.meta.modules).length;
   const liveModulesCount = Object.values(snapshot.meta.modules).filter((m) => m.source === 'live').length;
   const sourceLabel =
     dataMode === 'mock'
       ? 'MOCK MODE'
       : apiReachable === false
         ? 'API OFFLINE · MOCK FALLBACK'
-        : `${liveModulesCount}/9 LIVE · ${snapshot.meta.source.toUpperCase()}`;
+        : `${liveModulesCount}/${totalModulesCount} LIVE · ${snapshot.meta.source.toUpperCase()}`;
 
   const wanColor =
     telemetry.internet.wanStatus === 'offline'
@@ -203,6 +205,10 @@ export function App() {
           </button>
         </div>
       </header>
+
+      <div className="launchpad-wrap">
+        <ServicesLaunchpad services={telemetry.services} />
+      </div>
 
       <main className="mission-grid">
         <div className="hud-col">

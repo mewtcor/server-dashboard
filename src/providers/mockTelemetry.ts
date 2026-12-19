@@ -297,6 +297,17 @@ export function createInitialTelemetry(scenario: TelemetryScenario = 'nominal'):
   const idleDevices = devices.length - onlineDevices;
 
   return {
+    services: [
+      { id: 'pihole', name: 'Pi-hole', category: 'network', icon: 'pihole', port: ':8080', subtitle: 'DNS ad blocking', lanUrl: 'http://192.168.1.10:8080/admin', tailnetUrl: 'https://homelab.tailnet.ts.net:8080/admin', status: 'online' },
+      { id: 'router-ctrl', name: 'Router Control', category: 'network', icon: 'router', port: ':3340', subtitle: 'Mesh router UI', lanUrl: 'http://192.168.1.10:3340', tailnetUrl: 'https://homelab.tailnet.ts.net:3340', status: 'online' },
+      { id: 'access-gate', name: 'Access Gate', category: 'network', icon: 'shield', port: 'Tailnet', subtitle: 'Device controller', lanUrl: 'http://192.168.1.10:8790', tailnetUrl: 'https://homelab.tailnet.ts.net', status: 'online' },
+      { id: 'audiobooks', name: 'Audiobookshelf', category: 'media', icon: 'headphones', port: ':13378', subtitle: 'Audiobooks & podcasts', lanUrl: 'http://192.168.1.10:13378', tailnetUrl: 'https://homelab.tailnet.ts.net:10000', status: 'online' },
+      { id: 'media-stream', name: 'Media Stream', category: 'media', icon: 'play', port: ':8096', subtitle: 'Self-hosted streaming', lanUrl: 'http://192.168.1.10:8096', tailnetUrl: 'https://homelab.tailnet.ts.net:8096', status: 'online' },
+      { id: 'photo-vault', name: 'Photo Backup', category: 'media', icon: 'photo', port: ':8788', subtitle: 'Photo sync & vault', lanUrl: 'http://192.168.1.10:8788', tailnetUrl: 'https://homelab.tailnet.ts.net:8788', status: 'online' },
+      { id: 'family-hub', name: 'Family Hub', category: 'media', icon: 'home', port: ':3080', subtitle: 'Family journals', lanUrl: 'http://192.168.1.10:3080', tailnetUrl: 'https://homelab.tailnet.ts.net:8447', status: 'online' },
+      { id: '2fauth', name: '2FAuth', category: 'server', icon: 'key', port: ':8446', subtitle: '2FA codes (tailnet)', lanUrl: '', tailnetUrl: 'https://homelab.tailnet.ts.net:8446', status: 'online' },
+      { id: 'renewer', name: 'App Renewer', category: 'server', icon: 'refresh', port: ':8787', subtitle: 'Localhost utility', lanUrl: 'http://127.0.0.1:8787', tailnetUrl: '', status: scenario === 'elevated' ? 'offline' : 'online' },
+    ],
     pihole: {
       status: scenario === 'elevated' ? 'degraded' : 'enabled',
       queriesToday,

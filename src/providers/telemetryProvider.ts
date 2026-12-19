@@ -7,6 +7,7 @@ import type {
 import { createInitialTelemetry, tickTelemetry } from './mockTelemetry';
 
 const ALL_MODULES: ModuleKey[] = [
+  'services',
   'server',
   'storage',
   'docker',

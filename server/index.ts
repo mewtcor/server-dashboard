@@ -14,6 +14,7 @@ import { fetchDockerSummary } from './adapters/dockerAdapter.ts';
 import { fetchHostHealth } from './adapters/hostAdapter.ts';
 import { fetchConnectedDevices, fetchInternetActivity } from './adapters/networkAdapter.ts';
 import { fetchPiholeStats } from './adapters/piholeAdapter.ts';
+import { fetchServiceLinks } from './adapters/servicesAdapter.ts';
 import { fetchStorageCapacity } from './adapters/storageAdapter.ts';
 import { fetchTailscaleSummary } from './adapters/tailscaleAdapter.ts';
 import { fetchWeatherData } from './adapters/weatherAdapter.ts';
@@ -51,6 +52,7 @@ interface CacheEntry<T> {
 }
 
 const TTL_MS: Record<ModuleKey, number> = {
+  services: 20_000,
   server: 2_000,
   internet: 2_000,
   docker: 5_000,
@@ -111,8 +113,9 @@ async function resolveModule<K extends ModuleKey>(
 async function buildSnapshot(): Promise<TelemetrySnapshot> {
   const fallback = getMockFallback();
 
-  const [server, storage, docker, pihole, tailscale, weather, calendar, internet, devices] =
+  const [services, server, storage, docker, pihole, tailscale, weather, calendar, internet, devices] =
     await Promise.all([
+      resolveModule('services', fetchServiceLinks, fallback.services),
       resolveModule('server', fetchHostHealth, fallback.server),
       resolveModule('storage', fetchStorageCapacity, fallback.storage),
       resolveModule('docker', fetchDockerSummary, fallback.docker),
@@ -125,6 +128,7 @@ async function buildSnapshot(): Promise<TelemetrySnapshot> {
     ]);
 
   const modules: Record<ModuleKey, ModuleStatus> = {
+    services: services.status,
     server: server.status,
     storage: storage.status,
     docker: docker.status,
@@ -136,12 +140,14 @@ async function buildSnapshot(): Promise<TelemetrySnapshot> {
     devices: devices.status,
   };
 
+  const totalModules = Object.keys(modules).length;
   const liveCount = Object.values(modules).filter((m) => m.source === 'live').length;
   const source: TelemetrySnapshot['meta']['source'] =
-    liveCount === 9 ? 'live' : liveCount === 0 ? 'mock' : 'hybrid';
+    liveCount === totalModules ? 'live' : liveCount === 0 ? 'mock' : 'hybrid';
 
   return {
     data: {
+      services: services.data,
       server: server.data,
       storage: storage.data,
       docker: docker.data,
