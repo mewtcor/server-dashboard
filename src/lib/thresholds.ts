@@ -1,4 +1,4 @@
-import type { ServerHealth, StorageVolume } from '../types/telemetry';
+import type { ServerHealth, StorageVolume } from '../types/telemetry.ts';
 
 export type SeverityLevel = 'nominal' | 'warn' | 'critical';
 

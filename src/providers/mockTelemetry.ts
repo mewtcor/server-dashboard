@@ -1,11 +1,11 @@
-import { evaluateServerStatus, evaluateVolumeHealth } from '../lib/thresholds';
+import { evaluateServerStatus, evaluateVolumeHealth } from '../lib/thresholds.ts';
 import type {
   ConnectedDevice,
   DashboardTelemetry,
   DockerContainer,
   StorageVolume,
   TelemetryScenario,
-} from '../types/telemetry';
+} from '../types/telemetry.ts';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

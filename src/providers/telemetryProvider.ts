@@ -1,45 +1,62 @@
-import type { DashboardTelemetry, TelemetryScenario } from '../types/telemetry';
+import type {
+  ModuleKey,
+  ModuleStatus,
+  TelemetryScenario,
+  TelemetrySnapshot,
+} from '../types/telemetry';
 import { createInitialTelemetry, tickTelemetry } from './mockTelemetry';
 
-export type TelemetrySource = 'mock' | 'live';
+const ALL_MODULES: ModuleKey[] = [
+  'server',
+  'storage',
+  'docker',
+  'pihole',
+  'tailscale',
+  'weather',
+  'calendar',
+  'internet',
+  'devices',
+];
 
-export interface TelemetryMeta {
-  source: TelemetrySource;
-  updatedAt: number;
-  error: string | null;
+function buildMockModules(updatedAt: number, error: string | null = null): Record<ModuleKey, ModuleStatus> {
+  const entries = ALL_MODULES.map((k) => [k, { source: 'mock' as const, updatedAt, error }]);
+  return Object.fromEntries(entries) as Record<ModuleKey, ModuleStatus>;
 }
 
-export interface TelemetrySnapshot {
-  data: DashboardTelemetry;
-  meta: TelemetryMeta;
-}
-
-export interface TelemetryProvider {
-  readonly source: TelemetrySource;
-  getInitial(scenario: TelemetryScenario): TelemetrySnapshot;
-  tick(prev: TelemetrySnapshot, scenario: TelemetryScenario, stepSeconds: number): TelemetrySnapshot;
-}
-
-export const mockTelemetryProvider: TelemetryProvider = {
-  source: 'mock',
-  getInitial(scenario) {
+export const mockTelemetryProvider = {
+  getInitial(scenario: TelemetryScenario): TelemetrySnapshot {
+    const now = Date.now();
     return {
       data: createInitialTelemetry(scenario),
       meta: {
         source: 'mock',
-        updatedAt: Date.now(),
+        updatedAt: now,
         error: null,
+        modules: buildMockModules(now),
       },
     };
   },
-  tick(prev, scenario, stepSeconds) {
+  tick(prev: TelemetrySnapshot, scenario: TelemetryScenario, stepSeconds: number): TelemetrySnapshot {
+    const now = Date.now();
     return {
       data: tickTelemetry(prev.data, scenario, stepSeconds),
       meta: {
         source: 'mock',
-        updatedAt: Date.now(),
+        updatedAt: now,
         error: null,
+        modules: buildMockModules(now),
       },
     };
   },
 };
+
+export async function fetchLiveTelemetry(signal?: AbortSignal): Promise<TelemetrySnapshot> {
+  const res = await fetch('/api/telemetry', {
+    cache: 'no-store',
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(`Telemetry API HTTP ${res.status}`);
+  }
+  return (await res.json()) as TelemetrySnapshot;
+}

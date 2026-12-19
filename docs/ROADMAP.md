@@ -23,15 +23,17 @@
   - [x] Storage Capacity
 - [x] Verify TypeScript typecheck, production build, and `prefers-reduced-motion` support
 
-## Phase 2 — Live Home Lab Backend & Adapters
-- [ ] Add lightweight local API aggregator service
-- [ ] Wire live adapters (with graceful fallback to mock mode when unconfigured):
-  - [ ] Host system health & storage capacity (`/proc`, `df`, thermals)
-  - [ ] Docker Engine container status & resource stats
-  - [ ] Pi-hole API statistics
-  - [ ] Tailscale peer status
-  - [ ] Connected LAN devices & WAN throughput
-  - [ ] Weather API & Family Calendar (iCal / CalDAV)
+## Phase 2 — Live Home Lab Backend & Adapters (Complete)
+- [x] Add lightweight zero-dependency local API aggregator (`server/index.ts`, `/api/health`, `/api/telemetry`)
+- [x] Add `.env.example` configuration template and per-module TTL caching with automatic mock fallback
+- [x] Wire live adapters:
+  - [x] Host system health & storage capacity (`os`, `/sys/class/thermal`, `fs.statfsSync`)
+  - [x] Docker Engine container status (Unix socket & HTTP proxy)
+  - [x] Pi-hole v6 API statistics, history, and top blocked domains
+  - [x] Tailscale peer status (`tailscale status --json`)
+  - [x] Connected LAN devices (`/proc/net/arp`) & WAN throughput (`/proc/net/dev`)
+  - [x] Weather API (Open-Meteo, no key required) & Family Calendar (iCal `.ics` feeds)
+- [x] Wire frontend `API` / `MOCK` source toggle with live-module counter and automatic fallback
 
 ## Phase 3 — Deployment & Mission Control Polish
 - [ ] Add `Dockerfile` and `docker-compose.yml` for one-command home-server deployment

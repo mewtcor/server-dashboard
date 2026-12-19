@@ -1,4 +1,21 @@
 export type TelemetryScenario = 'nominal' | 'elevated';
+export type TelemetrySource = 'mock' | 'live';
+export type ModuleKey =
+  | 'pihole'
+  | 'devices'
+  | 'server'
+  | 'internet'
+  | 'docker'
+  | 'calendar'
+  | 'weather'
+  | 'tailscale'
+  | 'storage';
+
+export interface ModuleStatus {
+  source: TelemetrySource;
+  updatedAt: number;
+  error: string | null;
+}
 
 export interface PiholeStats {
   status: 'enabled' | 'disabled' | 'degraded';
@@ -146,4 +163,16 @@ export interface DashboardTelemetry {
   weather: WeatherData;
   tailscale: TailscaleSummary;
   storage: StorageSummary;
+}
+
+export interface TelemetryMeta {
+  source: 'mock' | 'hybrid' | 'live';
+  updatedAt: number;
+  error: string | null;
+  modules: Record<ModuleKey, ModuleStatus>;
+}
+
+export interface TelemetrySnapshot {
+  data: DashboardTelemetry;
+  meta: TelemetryMeta;
 }

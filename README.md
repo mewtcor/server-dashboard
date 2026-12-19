@@ -45,16 +45,26 @@ Turn a home server into a cohesive, glanceable command center—combining infras
 
 ## Quick Start
 
+### Mock-Only Frontend
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` to explore the live-ticking mock telemetry HUD. Use the top command bar to switch between **Nominal** and **High Load** scenarios, change the refresh cadence (`1s` / `2s` / `5s`), or pause/resume the telemetry stream.
+### Hybrid / Live Home-Lab Telemetry (Phase 2)
+Copy `.env.example` to `.env`, configure any live integrations you want (Docker, Pi-hole, Tailscale, Open-Meteo Weather, iCal Calendar, Linux `/proc/net`), and run the local telemetry aggregator alongside Vite:
 
 ```bash
-npm run typecheck   # Verify TypeScript types
-npm run build       # Production build to dist/
+cp .env.example .env
+npm run server   # Starts http://127.0.0.1:4100 (/api/health, /api/telemetry)
+npm run dev      # Starts Vite dev server with /api proxy
+```
+
+Any unconfigured or unreachable module gracefully falls back to live-ticking mock data while reporting per-module `live` vs. `mock` status.
+
+```bash
+npm run typecheck   # Verify frontend + backend TypeScript types
+npm run build       # Production build to dist/ (served automatically by npm run server)
 ```
 
 ---
@@ -65,17 +75,22 @@ npm run build       # Production build to dist/
 serverDashboard/
 ├── README.md              # Project overview and quick start
 ├── AGENTS.md              # AI agent working conventions
-├── package.json           # Vite + React + TypeScript scripts
+├── .env.example           # Optional live adapter configuration template
+├── package.json           # Vite + React + Node telemetry scripts
 ├── docs/
 │   ├── ARCHITECTURE.md    # System design and provider adapter architecture
-│   ├── DESIGN.md          # Ironman-style dark glass UI & motion specification
-│   ├── MODULES.md         # Detailed specs & mock data contracts for all 9 widgets
+│   ├── DESIGN.md          # Stark tactical HUD UI & motion specification
+│   ├── MODULES.md         # Detailed specs & data contracts for all 9 widgets
 │   └── ROADMAP.md         # Phased implementation plan
+├── server/
+│   ├── index.ts           # Zero-dependency Node HTTP aggregator & static server
+│   └── adapters/          # Live adapters (Host, Storage, Docker, Pi-hole, Tailscale, Weather, Calendar, Network)
 └── src/
-    ├── App.tsx            # Command bar, simulation controls, 12-col bento grid
-    ├── components/        # HudCard, RadialGauge, SparklineChart & 9 widgets
-    ├── providers/         # Live-ticking mock telemetry simulation engine
-    ├── styles/            # Dark-glass HUD CSS tokens & responsive layout
+    ├── App.tsx            # Command bar, API/Mock toggle, Kiosk mode, 3-col HUD
+    ├── components/        # HudCard, LiveClock, SparklineChart & 9 widgets
+    ├── lib/               # Shared severity thresholds & color semantics
+    ├── providers/         # Mock simulation engine & Live API provider
+    ├── styles/            # Stark HUD CSS tokens & Kiosk layout
     └── types/             # Shared TypeScript telemetry contracts
 ```
 
@@ -83,4 +98,4 @@ serverDashboard/
 
 ## Current Status
 
-**Phase 1 — Interactive Mock-Data HUD Prototype Complete.** All 9 animated dark-glass widgets are live with simulated telemetry streams, scenario toggles, and responsive breakpoints. Next step is **Phase 2: Live Home Lab Backend & Adapters**.
+**Phase 2 — Live Home Lab Backend & Adapters Complete.** Zero-dependency Node HTTP aggregator (`server/index.ts`) with per-module TTL caching, live adapters for all 9 modules, and automatic per-module mock fallback. Next step is **Phase 3: Docker Deployment & Polish**.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Wifi } from 'lucide-react';
-import { mockTelemetryProvider, type TelemetrySnapshot } from './providers/telemetryProvider';
-import type { TelemetryScenario } from './types/telemetry';
+import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Server, Wifi } from 'lucide-react';
+import { fetchLiveTelemetry, mockTelemetryProvider } from './providers/telemetryProvider';
+import type { TelemetryScenario, TelemetrySnapshot } from './types/telemetry';
 import { LiveClock } from './components/LiveClock';
 import { SecurityAccessGate } from './components/SecurityAccessGate';
 import { ServerHealthWidget } from './components/ServerHealthWidget';
@@ -19,6 +19,8 @@ const CADENCE_OPTIONS = [1, 2, 5] as const;
 export function App() {
   const [locked, setLocked] = useState(false);
   const [kiosk, setKiosk] = useState(false);
+  const [dataMode, setDataMode] = useState<'live' | 'mock'>('live');
+  const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [scenario, setScenario] = useState<TelemetryScenario>('nominal');
   const [paused, setPaused] = useState(false);
   const [cadenceSec, setCadenceSec] = useState<(typeof CADENCE_OPTIONS)[number]>(2);
@@ -28,11 +30,37 @@ export function App() {
 
   useEffect(() => {
     if (paused) return;
+
+    let cancelled = false;
+
+    const poll = async () => {
+      if (dataMode === 'live') {
+        try {
+          const liveSnap = await fetchLiveTelemetry(AbortSignal.timeout(3000));
+          if (!cancelled) {
+            setApiReachable(true);
+            setSnapshot(liveSnap);
+          }
+          return;
+        } catch {
+          if (!cancelled) setApiReachable(false);
+        }
+      }
+      if (!cancelled) {
+        setSnapshot((prev) => mockTelemetryProvider.tick(prev, scenario, cadenceSec));
+      }
+    };
+
+    void poll();
     const simTimer = window.setInterval(() => {
-      setSnapshot((prev) => mockTelemetryProvider.tick(prev, scenario, cadenceSec));
+      void poll();
     }, cadenceSec * 1000);
-    return () => window.clearInterval(simTimer);
-  }, [paused, scenario, cadenceSec]);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(simTimer);
+    };
+  }, [paused, scenario, cadenceSec, dataMode]);
 
   useEffect(() => {
     if (!kiosk) return;
@@ -46,6 +74,7 @@ export function App() {
   const handleToggleScenario = () => {
     const next: TelemetryScenario = scenario === 'nominal' ? 'elevated' : 'nominal';
     setScenario(next);
+    setDataMode('mock');
     setSnapshot(mockTelemetryProvider.getInitial(next));
   };
 
@@ -54,6 +83,14 @@ export function App() {
   }
 
   const telemetry = snapshot.data;
+  const liveModulesCount = Object.values(snapshot.meta.modules).filter((m) => m.source === 'live').length;
+  const sourceLabel =
+    dataMode === 'mock'
+      ? 'MOCK MODE'
+      : apiReachable === false
+        ? 'API OFFLINE · MOCK FALLBACK'
+        : `${liveModulesCount}/9 LIVE · ${snapshot.meta.source.toUpperCase()}`;
+
   const wanColor =
     telemetry.internet.wanStatus === 'offline'
       ? '#F43F5E'
@@ -76,9 +113,7 @@ export function App() {
           </div>
           <div>
             <h1 className="top-brand-title">A.R.C. HOMELAB</h1>
-            <div className="top-brand-sub mono">
-              MISSION CONTROL // {snapshot.meta.source.toUpperCase()} MODE
-            </div>
+            <div className="top-brand-sub mono">MISSION CONTROL // {sourceLabel}</div>
           </div>
         </div>
 
@@ -103,6 +138,17 @@ export function App() {
         <div className="top-actions">
           {!kiosk && (
             <>
+              <button
+                type="button"
+                aria-pressed={dataMode === 'live'}
+                className={`stark-btn ${dataMode === 'live' && apiReachable !== false ? 'stark-btn--cyan' : ''}`}
+                onClick={() => setDataMode((m) => (m === 'live' ? 'mock' : 'live'))}
+                title="Switch between Live API aggregator and pure Mock simulation"
+              >
+                <Server size={12} />
+                {dataMode === 'live' ? 'API' : 'MOCK'}
+              </button>
+
               <div className="cadence-strip" role="group" aria-label="Refresh interval">
                 {CADENCE_OPTIONS.map((sec) => (
                   <button
@@ -186,7 +232,7 @@ export function App() {
 
       {!kiosk && (
         <footer className="hud-footer mono">
-          <span>© A.R.C. HOMELAB // {snapshot.meta.source.toUpperCase()} TELEMETRY</span>
+          <span>© A.R.C. HOMELAB // {sourceLabel}</span>
           <span
             style={{
               display: 'inline-flex',
@@ -195,7 +241,7 @@ export function App() {
               color: paused ? '#F97316' : '#67E8F9',
             }}
           >
-            {paused ? 'MOCK STREAM PAUSED' : 'MOCK STREAM LIVE'}{' '}
+            {paused ? 'TELEMETRY PAUSED' : `${snapshot.meta.source.toUpperCase()} STREAM LIVE`}{' '}
             <span className={`dot ${paused ? 'dot--orange' : 'dot--cyan'}`} />
           </span>
         </footer>
