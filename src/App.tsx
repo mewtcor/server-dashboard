@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cpu, Lock, Pause, Play, Radio, Wifi } from 'lucide-react';
+import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Wifi } from 'lucide-react';
 import { createInitialTelemetry, tickTelemetry } from './providers/mockTelemetry';
 import type { DashboardTelemetry, TelemetryScenario } from './types/telemetry';
 import { SecurityAccessGate } from './components/SecurityAccessGate';
@@ -16,13 +16,9 @@ import { WeatherWidget } from './components/WeatherWidget';
 const CADENCE_OPTIONS = [1, 2, 5] as const;
 
 export function App() {
-  const [unlocked, setUnlocked] = useState<boolean>(() => {
-    try {
-      return window.sessionStorage.getItem('arc-hud-unlocked') === '1';
-    } catch {
-      return false;
-    }
-  });
+  // Default straight into HUD for frictionless daily use; LOCK button engages Security Access gate
+  const [locked, setLocked] = useState(false);
+  const [kiosk, setKiosk] = useState(false);
   const [scenario, setScenario] = useState<TelemetryScenario>('nominal');
   const [paused, setPaused] = useState(false);
   const [cadenceSec, setCadenceSec] = useState<(typeof CADENCE_OPTIONS)[number]>(2);
@@ -42,23 +38,14 @@ export function App() {
     return () => window.clearInterval(simTimer);
   }, [paused, scenario, cadenceSec]);
 
-  const handleUnlock = () => {
-    setUnlocked(true);
-    try {
-      window.sessionStorage.setItem('arc-hud-unlocked', '1');
-    } catch {
-      // ignore storage restrictions
-    }
-  };
-
-  const handleLock = () => {
-    setUnlocked(false);
-    try {
-      window.sessionStorage.removeItem('arc-hud-unlocked');
-    } catch {
-      // ignore
-    }
-  };
+  useEffect(() => {
+    if (!kiosk) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setKiosk(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [kiosk]);
 
   const handleToggleScenario = () => {
     const next: TelemetryScenario = scenario === 'nominal' ? 'elevated' : 'nominal';
@@ -66,8 +53,8 @@ export function App() {
     setTelemetry(createInitialTelemetry(next));
   };
 
-  if (!unlocked) {
-    return <SecurityAccessGate onUnlock={handleUnlock} />;
+  if (locked) {
+    return <SecurityAccessGate onUnlock={() => setLocked(false)} />;
   }
 
   const datePart = now
@@ -81,11 +68,11 @@ export function App() {
   });
 
   return (
-    <div className="hud-shell">
+    <div className={`hud-shell ${kiosk ? 'hud-shell--kiosk' : ''}`}>
       <header className="top-bar">
         <div className="top-brand">
           <div className="top-chip" aria-hidden="true">
-            <Cpu size={18} strokeWidth={1.7} />
+            <Cpu size={17} strokeWidth={1.7} />
           </div>
           <div>
             <h1 className="top-brand-title">A.R.C. HOMELAB</h1>
@@ -108,44 +95,56 @@ export function App() {
         </div>
 
         <div className="top-actions">
-          <div className="cadence-strip" role="group" aria-label="Refresh interval">
-            {CADENCE_OPTIONS.map((sec) => (
+          {!kiosk && (
+            <>
+              <div className="cadence-strip" role="group" aria-label="Refresh interval">
+                {CADENCE_OPTIONS.map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    className={`cadence-btn ${cadenceSec === sec ? 'cadence-btn--active' : ''}`}
+                    onClick={() => setCadenceSec(sec)}
+                  >
+                    {sec}S
+                  </button>
+                ))}
+              </div>
+
               <button
-                key={sec}
                 type="button"
-                className={`cadence-btn ${cadenceSec === sec ? 'cadence-btn--active' : ''}`}
-                onClick={() => setCadenceSec(sec)}
+                className={`stark-btn ${paused ? 'stark-btn--orange' : 'stark-btn--cyan'}`}
+                onClick={() => setPaused((p) => !p)}
               >
-                {sec}S
+                {paused ? <Play size={12} /> : <Pause size={12} />}
+                {paused ? 'PAUSED' : 'ONLINE'}
               </button>
-            ))}
-          </div>
+
+              <button type="button" className="stark-btn" onClick={() => setLocked(true)} title="Lock HUD">
+                <Lock size={12} />
+                LOCK
+              </button>
+            </>
+          )}
 
           <button
             type="button"
-            className={`stark-btn ${paused ? 'stark-btn--orange' : 'stark-btn--cyan'}`}
-            onClick={() => setPaused((p) => !p)}
+            className={`stark-btn ${kiosk ? 'stark-btn--cyan' : ''}`}
+            onClick={() => setKiosk((k) => !k)}
+            title={kiosk ? 'Exit Kiosk Mode (Esc)' : '100vh Wall-Display Kiosk Mode'}
           >
-            {paused ? <Play size={12} /> : <Pause size={12} />}
-            {paused ? 'PAUSED' : 'ONLINE'}
-          </button>
-
-          <button type="button" className="stark-btn" onClick={handleLock} title="Lock HUD">
-            <Lock size={12} />
-            LOCK
+            {kiosk ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+            {kiosk ? 'EXIT KIOSK' : 'KIOSK'}
           </button>
         </div>
       </header>
 
       <main className="mission-grid">
-        {/* Left Column: Docker Stack + Storage Telemetry + Local Weather */}
         <div className="hud-col">
           <DockerWidget data={telemetry.docker} />
           <StorageWidget data={telemetry.storage} />
           <WeatherWidget data={telemetry.weather} />
         </div>
 
-        {/* Center Column: Hero Arc Reactor Server Health + Dual Telemetry Sub-Panels */}
         <div className="hud-col">
           <ServerHealthWidget
             data={telemetry.server}
@@ -158,7 +157,6 @@ export function App() {
           </div>
         </div>
 
-        {/* Right Column: Tailscale Holographic Mesh + Connected Devices Terminal + Family Calendar */}
         <div className="hud-col hud-col--right">
           <TailscaleWidget data={telemetry.tailscale} />
           <ConnectedDevicesWidget data={telemetry.devices} />
@@ -166,12 +164,14 @@ export function App() {
         </div>
       </main>
 
-      <footer className="hud-footer mono">
-        <span>© A.R.C. HOMELAB // INTERNAL USE ONLY</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#67E8F9' }}>
-          MOCK STREAM ONLINE <span className="dot dot--cyan" />
-        </span>
-      </footer>
+      {!kiosk && (
+        <footer className="hud-footer mono">
+          <span>© A.R.C. HOMELAB // INTERNAL USE ONLY</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#67E8F9' }}>
+            MOCK STREAM ONLINE <span className="dot dot--cyan" />
+          </span>
+        </footer>
+      )}
     </div>
   );
 }

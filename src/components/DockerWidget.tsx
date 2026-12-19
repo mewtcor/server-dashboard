@@ -6,24 +6,31 @@ import { HudCard } from './HudCard';
 export function DockerWidget({ data }: { data: DockerSummary }) {
   const [selectedId, setSelectedId] = useState<string>(data.containers[0]?.id ?? '');
   const selected = data.containers.find((c) => c.id === selectedId) ?? data.containers[0];
+  const hasAlert = data.unhealthy > 0;
 
   return (
     <HudCard
-      title="DOCKER // ACTIVE"
+      title="DOCKER // STACK"
       icon={<Shield size={14} />}
-      rightMeta={`${data.running}/${data.containers.length}`}
+      className={hasAlert ? 'stark-card--alert' : ''}
+      rightMeta={
+        <span style={{ color: hasAlert ? '#F43F5E' : '#67E8F9' }}>
+          {data.running}/{data.containers.length} UP{hasAlert ? ` · ${data.unhealthy} ERR` : ''}
+        </span>
+      }
     >
       <div className="armor-list" role="listbox" aria-label="Docker containers">
         {data.containers.map((c) => {
           const isSelected = selected?.id === c.id;
-          const dotClass =
-            c.state === 'unhealthy' || c.state === 'restarting'
-              ? 'dot--red'
-              : c.state === 'exited'
-                ? 'dot--muted'
-                : c.cpuPercent > 25
-                  ? 'dot--orange'
-                  : 'dot--cyan';
+          const isUnhealthy = c.state === 'unhealthy' || c.state === 'restarting';
+          const isHighCpu = c.cpuPercent >= 35;
+          const dotClass = isUnhealthy
+            ? 'dot--red'
+            : c.state === 'exited'
+              ? 'dot--muted'
+              : isHighCpu
+                ? 'dot--orange'
+                : 'dot--cyan';
 
           return (
             <button
@@ -31,7 +38,7 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
               type="button"
               role="option"
               aria-selected={isSelected}
-              className={`armor-item ${isSelected ? 'armor-item--selected' : ''}`}
+              className={`armor-item ${isSelected ? 'armor-item--selected' : ''} ${isUnhealthy ? 'armor-item--alert' : ''}`}
               onClick={() => setSelectedId(c.id)}
             >
               <div className="armor-item__top">
@@ -39,9 +46,10 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
                 <span className={`dot ${dotClass}`} />
               </div>
               <div className="armor-item__meta mono">
-                {c.state === 'running' ? `UP ${c.uptime}` : c.state} · {c.memoryMb} MB
+                {c.state === 'running' ? `Up ${c.uptime}` : c.state.toUpperCase()} · {c.memoryMb} MB ·{' '}
+                {c.cpuPercent.toFixed(1)}% CPU
               </div>
-              <div className="armor-item__desc mono">{c.image}</div>
+              <div className="armor-item__desc human-text">{c.image}</div>
             </button>
           );
         })}
@@ -51,23 +59,23 @@ export function DockerWidget({ data }: { data: DockerSummary }) {
         <div
           className="mono"
           style={{
-            paddingTop: 10,
+            paddingTop: 8,
             borderTop: '1px solid rgba(103, 232, 249, 0.12)',
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '0.64rem',
-            letterSpacing: '0.1em',
-            color: '#7EA3B0',
+            fontSize: '0.63rem',
+            letterSpacing: '0.08em',
+            color: '#8AA9B5',
           }}
         >
           <span>
-            CPU <strong style={{ color: '#67E8F9' }}>{selected.cpuPercent.toFixed(1)}%</strong>
+            CPU <strong style={{ color: selected.cpuPercent >= 35 ? '#F97316' : '#67E8F9' }}>{selected.cpuPercent.toFixed(1)}%</strong>
           </span>
           <span>
-            MEM <strong style={{ color: '#F97316' }}>{selected.memoryMb} MB</strong>
+            MEM <strong style={{ color: '#E6FBFF' }}>{selected.memoryMb} MB</strong>
           </span>
           <span>
-            PORTS <strong style={{ color: '#E6FBFF' }}>{selected.ports?.join(',') || 'INTERNAL'}</strong>
+            PORTS <strong style={{ color: '#67E8F9' }}>{selected.ports?.join(',') || 'INTERNAL'}</strong>
           </span>
         </div>
       )}

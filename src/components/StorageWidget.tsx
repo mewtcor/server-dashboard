@@ -8,14 +8,21 @@ function formatTb(gb: number): string {
 
 export function StorageWidget({ data }: { data: StorageSummary }) {
   const freeTotal = Math.max(0, data.totalCapacityGb - data.totalUsedGb);
+  const hasCritical = data.volumes.some((v) => v.usedGb / Math.max(1, v.totalGb) >= 0.9 || v.health === 'critical');
+  const hasWarn = !hasCritical && data.volumes.some((v) => v.usedGb / Math.max(1, v.totalGb) >= 0.72 || v.health === 'warning');
 
   return (
-    <HudCard title="STORAGE CAPACITY" icon={<HardDrive size={14} />}>
+    <HudCard
+      title="STORAGE CAPACITY"
+      icon={<HardDrive size={14} />}
+      className={hasCritical ? 'stark-card--alert' : hasWarn ? 'stark-card--warn' : ''}
+      rightMeta={hasCritical ? 'ALERT' : hasWarn ? 'CHECK' : 'NOMINAL'}
+    >
       <div className="tbar-group">
-        {data.volumes.map((vol, idx) => {
+        {data.volumes.map((vol) => {
           const pct = Math.min(100, Math.round((vol.usedGb / Math.max(1, vol.totalGb)) * 100));
           const isCritical = pct >= 90 || vol.health === 'critical';
-          const isWarn = !isCritical && (pct >= 72 || vol.health === 'warning' || idx === 1);
+          const isWarn = !isCritical && (pct >= 72 || vol.health === 'warning');
           const fillClass = isCritical
             ? 'tbar-fill--red'
             : isWarn
@@ -25,11 +32,16 @@ export function StorageWidget({ data }: { data: StorageSummary }) {
 
           return (
             <div key={vol.id}>
-              <div className="tbar-head mono">
-                <span style={{ color: '#7EA3B0' }}>
-                  {vol.label} <span style={{ color: '#4B6975' }}>({vol.mountPath})</span>
+              <div className="tbar-head">
+                <span className="human-text" style={{ color: '#E6FBFF', fontSize: '0.75rem', fontWeight: 500 }}>
+                  {vol.label}{' '}
+                  <span className="mono" style={{ color: '#52707C', fontSize: '0.64rem' }}>
+                    {vol.mountPath}
+                  </span>
                 </span>
-                <span style={{ color: valColor, fontWeight: 700 }}>{pct}%</span>
+                <span className="mono" style={{ color: valColor, fontWeight: 700 }}>
+                  {pct}%
+                </span>
               </div>
               <div className="tbar-track">
                 <div className={`tbar-fill ${fillClass}`} style={{ width: `${pct}%` }} />
@@ -45,19 +57,19 @@ export function StorageWidget({ data }: { data: StorageSummary }) {
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: 10,
-          paddingTop: 10,
+          paddingTop: 8,
           borderTop: '1px solid rgba(103, 232, 249, 0.12)',
         }}
       >
         <div>
-          <div style={{ fontSize: '0.6rem', letterSpacing: '0.16em', color: '#4B6975' }}>TOTAL USED</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#67E8F9', marginTop: 3 }}>
+          <div style={{ fontSize: '0.58rem', letterSpacing: '0.16em', color: '#52707C' }}>TOTAL USED</div>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#67E8F9', marginTop: 2 }}>
             {formatTb(data.totalUsedGb)}
           </div>
         </div>
         <div>
-          <div style={{ fontSize: '0.6rem', letterSpacing: '0.16em', color: '#4B6975' }}>AVAILABLE</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#F97316', marginTop: 3 }}>
+          <div style={{ fontSize: '0.58rem', letterSpacing: '0.16em', color: '#52707C' }}>AVAILABLE</div>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#8AA9B5', marginTop: 2 }}>
             {formatTb(freeTotal)}
           </div>
         </div>

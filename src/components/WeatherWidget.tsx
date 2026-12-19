@@ -9,14 +9,14 @@ export function WeatherWidget({ data }: { data: WeatherData }) {
       icon={<CloudSun size={14} />}
       rightMeta={data.location}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <div
           style={{
-            width: 78,
-            height: 78,
+            width: 72,
+            height: 72,
             borderRadius: '50%',
-            border: '3px solid #67E8F9',
-            boxShadow: '0 0 22px rgba(103, 232, 249, 0.35), inset 0 0 14px rgba(103, 232, 249, 0.16)',
+            border: '2.5px solid #67E8F9',
+            boxShadow: '0 0 18px rgba(103, 232, 249, 0.3), inset 0 0 12px rgba(103, 232, 249, 0.14)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -24,21 +24,19 @@ export function WeatherWidget({ data }: { data: WeatherData }) {
             flexShrink: 0,
           }}
         >
-          <span className="mono" style={{ fontSize: '1.15rem', fontWeight: 700, color: '#ECFEFF' }}>
+          <span className="mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ECFEFF' }}>
             {Math.round(data.tempC)}°C
           </span>
-          <span className="mono" style={{ fontSize: '0.54rem', letterSpacing: '0.12em', color: '#67E8F9' }}>
+          <span className="mono" style={{ fontSize: '0.52rem', letterSpacing: '0.12em', color: '#67E8F9' }}>
             LOCAL
           </span>
         </div>
 
-        <div className="mono" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.68rem' }}>
-          <div style={{ color: '#67E8F9', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-            {data.condition}
-          </div>
-          <div style={{ color: '#7EA3B0' }}>FEELS LIKE: {data.feelsLikeC.toFixed(1)}°C</div>
-          <div style={{ color: '#7EA3B0' }}>
-            HUMIDITY: {data.humidityPercent}% · WIND: {data.windKph} KPH
+        <div className="human-text" style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: '0.76rem' }}>
+          <div style={{ color: '#E6FBFF', fontWeight: 600, fontSize: '0.86rem' }}>{data.condition}</div>
+          <div style={{ color: '#8AA9B5' }}>Feels like {data.feelsLikeC.toFixed(1)}°C</div>
+          <div className="mono" style={{ color: '#52707C', fontSize: '0.65rem' }}>
+            HUM {data.humidityPercent}% · WIND {data.windKph} km/h
           </div>
         </div>
       </div>
@@ -49,15 +47,15 @@ export function WeatherWidget({ data }: { data: WeatherData }) {
             key={d.day}
             className="mono"
             style={{
-              padding: '6px 4px',
+              padding: '5px 4px',
               background: 'rgba(2, 7, 11, 0.9)',
               border: '1px solid rgba(103, 232, 249, 0.12)',
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: '0.6rem', color: '#4B6975', textTransform: 'uppercase' }}>{d.day}</div>
-            <div style={{ fontSize: '0.72rem', color: '#67E8F9', fontWeight: 700, marginTop: 3 }}>{d.highC}°</div>
-            <div style={{ fontSize: '0.62rem', color: '#7EA3B0' }}>{d.lowC}°</div>
+            <div style={{ fontSize: '0.58rem', color: '#52707C', textTransform: 'uppercase' }}>{d.day}</div>
+            <div style={{ fontSize: '0.72rem', color: '#67E8F9', fontWeight: 700, marginTop: 2 }}>{d.highC}°</div>
+            <div style={{ fontSize: '0.62rem', color: '#8AA9B5' }}>{d.lowC}°</div>
           </div>
         ))}
       </div>

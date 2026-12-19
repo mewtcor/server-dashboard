@@ -1,5 +1,6 @@
-import { Hexagon, Power } from 'lucide-react';
+import { Power } from 'lucide-react';
 import type { ServerHealth, TelemetryScenario } from '../types/telemetry';
+import { SparklineChart } from './SparklineChart';
 
 interface ServerHealthWidgetProps {
   data: ServerHealth;
@@ -14,74 +15,149 @@ function formatUptime(totalSeconds: number): string {
   return `${days}D ${String(hours).padStart(2, '0')}H ${String(mins).padStart(2, '0')}M`;
 }
 
+function ringProps(radius: number, pct: number) {
+  const c = 2 * Math.PI * radius;
+  const clamped = Math.min(1, Math.max(0.02, pct / 100));
+  return {
+    strokeDasharray: c,
+    strokeDashoffset: c * (1 - clamped),
+  };
+}
+
 export function ServerHealthWidget({ data, scenario, onToggleScenario }: ServerHealthWidgetProps) {
+  const memPct = (data.memoryUsedGb / Math.max(1, data.memoryTotalGb)) * 100;
+  const tempPct = Math.min(100, (data.cpuTempC / 95) * 100);
+
+  const cpuColor = data.cpuPercent >= 85 ? '#F43F5E' : data.cpuPercent >= 65 ? '#F97316' : '#67E8F9';
+  const memColor = memPct >= 88 ? '#F43F5E' : memPct >= 75 ? '#F97316' : '#38BDF8';
+  const tempColor = data.cpuTempC >= 80 ? '#F43F5E' : data.cpuTempC >= 68 ? '#F97316' : '#22D3EE';
+
   const isCritical = data.status === 'critical';
   const isElevated = data.status === 'elevated';
-  const coreClass = isCritical
-    ? 'reactor-core-ring reactor-core-ring--alert'
-    : isElevated
-      ? 'reactor-core-ring reactor-core-ring--warn'
-      : 'reactor-core-ring';
-
+  const cardState = isCritical ? 'stark-card--alert' : isElevated ? 'stark-card--warn' : '';
+  const statusColor = isCritical ? '#F43F5E' : isElevated ? '#F97316' : '#67E8F9';
   const statusText = isCritical
-    ? 'THERMAL / LOAD ALERT'
+    ? 'CRITICAL LOAD / THERMAL'
     : isElevated
-      ? 'ELEVATED OUTPUT'
+      ? 'ELEVATED TELEMETRY'
       : 'SYSTEMS NOMINAL';
 
-  const statusColor = isCritical ? '#F43F5E' : isElevated ? '#F97316' : '#67E8F9';
+  const outer = ringProps(96, data.cpuPercent);
+  const middle = ringProps(78, memPct);
+  const inner = ringProps(60, tempPct);
 
   return (
-    <section className="stark-card reactor-panel" aria-label="Server Health">
+    <section className={`stark-card reactor-panel ${cardState}`.trim()} aria-label="Server Health">
       <div className="reactor-topbar mono">
-        <span>SERVER HEALTH / ARC-01</span>
-        <span className="live-feed-tag">
-          <span className="dot dot--cyan" />
-          LIVE FEED
+        <span>SERVER HEALTH // {data.hostname.toUpperCase()}</span>
+        <span className="live-feed-tag" style={{ color: statusColor }}>
+          <span
+            className={`dot ${isCritical ? 'dot--red' : isElevated ? 'dot--orange' : 'dot--cyan'}`}
+          />
+          {statusText}
         </span>
       </div>
 
-      <div className="reactor-stage">
+      <div className="reactor-stage" aria-label="Multi-ring CPU, Memory, and Thermal gauge">
         <span className="reactor-orbit-outer" aria-hidden="true" />
-        <span className="reactor-orbit-mid" aria-hidden="true" />
-        <div className={coreClass}>
-          <Hexagon
-            size={28}
-            strokeWidth={1.6}
-            color={statusColor}
-            style={{ opacity: 0.75, marginBottom: 4 }}
+        <svg className="reactor-svg" viewBox="0 0 220 220">
+          {/* Track rings */}
+          <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(103, 232, 249, 0.1)" strokeWidth="8" />
+          <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(56, 189, 248, 0.1)" strokeWidth="7" />
+          <circle cx="110" cy="110" r="60" fill="none" stroke="rgba(34, 211, 238, 0.1)" strokeWidth="6" />
+
+          {/* Live arcs */}
+          <circle
+            className="reactor-arc"
+            cx="110"
+            cy="110"
+            r="96"
+            fill="none"
+            stroke={cpuColor}
+            strokeWidth="8"
+            strokeLinecap="butt"
+            strokeDasharray={outer.strokeDasharray}
+            strokeDashoffset={outer.strokeDashoffset}
+            style={{ filter: `drop-shadow(0 0 7px ${cpuColor}88)` }}
           />
-          <span className="reactor-value mono">{Math.round(data.cpuPercent)}%</span>
-          <span className="reactor-caption">CPU OUTPUT</span>
+          <circle
+            className="reactor-arc"
+            cx="110"
+            cy="110"
+            r="78"
+            fill="none"
+            stroke={memColor}
+            strokeWidth="7"
+            strokeLinecap="butt"
+            strokeDasharray={middle.strokeDasharray}
+            strokeDashoffset={middle.strokeDashoffset}
+            style={{ filter: `drop-shadow(0 0 6px ${memColor}77)` }}
+          />
+          <circle
+            className="reactor-arc"
+            cx="110"
+            cy="110"
+            r="60"
+            fill="none"
+            stroke={tempColor}
+            strokeWidth="6"
+            strokeLinecap="butt"
+            strokeDasharray={inner.strokeDasharray}
+            strokeDashoffset={inner.strokeDashoffset}
+          />
+        </svg>
+
+        <div className="reactor-center-readout">
+          <span className="reactor-value mono" style={{ color: cpuColor }}>
+            {Math.round(data.cpuPercent)}%
+          </span>
+          <span className="reactor-caption mono">CPU CORE</span>
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-        <div>
-          <h2 className="reactor-status-title" style={{ color: statusColor }}>
-            {statusText}
-          </h2>
-          <div className="reactor-status-sub mono">
-            {data.hostname} // LOAD {data.loadAverage.map((n) => n.toFixed(2)).join(' · ')}
-          </div>
+      <div className="reactor-legend mono">
+        <div className="reactor-metric-chip">
+          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>OUTER · CPU</span>
+          <span style={{ fontSize: '0.86rem', fontWeight: 700, color: cpuColor }}>
+            {data.cpuPercent.toFixed(1)}%
+          </span>
         </div>
+        <div className="reactor-metric-chip">
+          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>MID · RAM</span>
+          <span style={{ fontSize: '0.86rem', fontWeight: 700, color: memColor }}>
+            {data.memoryUsedGb.toFixed(1)}/{data.memoryTotalGb}G
+          </span>
+        </div>
+        <div className="reactor-metric-chip">
+          <span style={{ fontSize: '0.58rem', color: '#52707C', letterSpacing: '0.14em' }}>INNER · TEMP</span>
+          <span style={{ fontSize: '0.86rem', fontWeight: 700, color: tempColor }}>
+            {data.cpuTempC.toFixed(1)}°C
+          </span>
+        </div>
+      </div>
 
-        <button
-          type="button"
-          className={`stark-btn ${scenario === 'elevated' ? 'stark-btn--cyan' : 'stark-btn--orange'}`}
-          onClick={onToggleScenario}
-        >
-          <Power size={13} />
-          {scenario === 'elevated' ? 'RESTORE NOMINAL' : 'SIMULATE HIGH LOAD'}
-        </button>
+      <div style={{ width: '100%' }}>
+        <SparklineChart
+          series={[{ id: 'core-cpu', values: data.cpuHistory, color: cpuColor, fillOpacity: 0.22 }]}
+          height={46}
+          maxValue={100}
+          labels={[
+            `LOAD ${data.loadAverage.map((n) => n.toFixed(2)).join(' / ')}`,
+            `UPTIME ${formatUptime(data.uptimeSeconds)}`,
+          ]}
+        />
       </div>
 
       <div className="reactor-footer mono">
-        <span>TEMP {data.cpuTempC.toFixed(1)}°C</span>
-        <span>
-          RAM {data.memoryUsedGb.toFixed(1)} / {data.memoryTotalGb} GB
-        </span>
-        <span>UPTIME {formatUptime(data.uptimeSeconds)}</span>
+        <span>HOST {data.hostname.toUpperCase()}</span>
+        <button
+          type="button"
+          className={`stark-btn ${scenario === 'elevated' ? 'stark-btn--orange' : 'stark-btn--cyan'}`}
+          onClick={onToggleScenario}
+        >
+          <Power size={12} />
+          {scenario === 'elevated' ? 'RESTORE NOMINAL' : 'TEST HIGH LOAD'}
+        </button>
       </div>
     </section>
   );

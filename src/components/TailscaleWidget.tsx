@@ -3,11 +3,11 @@ import type { TailscaleSummary } from '../types/telemetry';
 import { HudCard } from './HudCard';
 
 const NODE_COORDS: Array<[number, number]> = [
-  [54, 28],
-  [246, 28],
-  [258, 96],
-  [50, 98],
-  [150, 118],
+  [58, 28],
+  [262, 28],
+  [264, 96],
+  [58, 96],
+  [160, 118],
 ];
 
 export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
@@ -36,10 +36,10 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
           <span>{data.tailnetName.toUpperCase()}</span>
         </div>
 
-        <svg width="100%" height="132" viewBox="0 0 300 132" style={{ display: 'block' }}>
+        <svg width="100%" height="134" viewBox="0 0 320 138" style={{ display: 'block' }}>
           {/* Mesh links */}
           {satellites.map((peer, i) => {
-            const [x, y] = NODE_COORDS[i] ?? [150, 20];
+            const [x, y] = NODE_COORDS[i] ?? [160, 20];
             const stroke = !peer.online
               ? 'rgba(148, 163, 184, 0.25)'
               : peer.connectionType === 'direct'
@@ -48,7 +48,7 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
             return (
               <g key={peer.id}>
                 <line
-                  x1={150}
+                  x1={160}
                   y1={64}
                   x2={x}
                   y2={y}
@@ -70,10 +70,10 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
                   y={y > 85 ? y + 14 : y - 9}
                   textAnchor="middle"
                   fill={peer.online ? '#E6FBFF' : '#4B6975'}
-                  fontSize="8.5"
+                  fontSize="7.8"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  {peer.hostname.slice(0, 12)}
+                  {peer.hostname}
                 </text>
               </g>
             );
@@ -81,24 +81,24 @@ export function TailscaleWidget({ data }: { data: TailscaleSummary }) {
 
           {/* Central Hub Node */}
           <circle
-            cx={150}
+            cx={160}
             cy={64}
             r={18}
             fill="rgba(103, 232, 249, 0.14)"
             stroke="#67E8F9"
             strokeWidth={1.8}
           />
-          <circle cx={150} cy={64} r={5} fill="#67E8F9" />
+          <circle cx={160} cy={64} r={5} fill="#67E8F9" />
           <text
-            x={150}
+            x={160}
             y={40}
             textAnchor="middle"
             fill="#67E8F9"
-            fontSize="8.5"
+            fontSize="8.2"
             fontWeight="700"
             fontFamily="JetBrains Mono, monospace"
           >
-            {hub?.hostname ?? 'ARC-NODE-01'}
+            {hub?.hostname ?? 'arc-node-01'}
           </text>
         </svg>
 
