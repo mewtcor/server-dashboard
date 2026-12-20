@@ -81,6 +81,15 @@ docker compose up -d --build
 
 The single container serves both the compiled HUD and `/api/telemetry` on port `4100` with a built-in Docker healthcheck (`/api/health`).
 
+#### Optional: Tailnet-Only HTTPS via Tailscale Serve
+To expose the dashboard over HTTPS exclusively within your Tailscale tailnet (without opening public ports):
+
+```bash
+tailscale serve --bg --https=8443 http://127.0.0.1:4100
+```
+
+It will then be available at `https://<your-host>.<your-tailnet>.ts.net:8443/`.
+
 ```bash
 npm run test        # Run Node unit tests (thresholds & mock telemetry)
 npm run typecheck   # Verify frontend + backend TypeScript types
@@ -122,4 +131,4 @@ serverDashboard/
 
 ## Current Status
 
-**Phase 3 — Docker Packaging & Polish Complete.** Multi-stage `Dockerfile`, `docker-compose.yml`, top Services Launchpad with LAN/Tailnet switching, per-card `LIVE`/`MOCK` badges, and unit tests are complete and ready for home-server deployment.
+**Phase 3 — Docker Packaging & Polish Complete.** Multi-stage `Dockerfile`, `docker-compose.yml`, top Services Launchpad with LAN/Tailnet switching, 3 switchable themes (`STARK`, `NEBULA`, `BOREAL`), compact desktop HUD scaling (`0.75` density at 100% browser zoom), per-card `LIVE`/`MOCK` badges, optional Tailscale Serve HTTPS proxying, and unit tests are complete and ready for home-server deployment.

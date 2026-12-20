@@ -6,8 +6,11 @@ This document defines the visual language for the **Server Dashboard**—a Stark
 
 ## 1. Visual Direction
 
-- **Aesthetic:** Precision Ironman / Stark tactical HUD. Pitch-black obsidian canvas (`#020507`) with ultra-subtle cyan blueprint gridlines, sharp 0px architectural borders, and bright white/ice-cyan L-shaped corner brackets (`top-left` and `bottom-right`).
-- **Surface Hierarchy:** Translucent dark panels (`rgba(4, 11, 16, 0.84)`) over a pitch-black void, with recessed inset terminal boxes (`rgba(2, 7, 11, 0.88)`) and crisp `1px` cyan hairlines extending from each widget title.
+- **Three Switchable Themes:**
+  - **Stark (Default):** Pitch-black obsidian canvas (`#020507`) with ultra-subtle cyan blueprint gridlines, sharp 0px architectural borders, and bright white/ice-cyan L-shaped corner brackets (`top-left` and `bottom-right`).
+  - **Nebula:** Rounded dark glass surfaces (`border-radius: 16px`, `backdrop-filter: blur(18px)`) over a deep navy radial gradient.
+  - **Boreal:** High-contrast Alpine Sky light mode (`#eff5f8` canvas, crisp `#ffffff` cards, electric blue & seafoam emerald accents).
+- **Surface Hierarchy:** Translucent panels over the canvas, with recessed inset terminal boxes and crisp `1px` hairlines extending from each widget title.
 - **Biometric Boot Gate:** Optional `SECURITY ACCESS` lock screen with a pulsing cyan biometric ring and `INITIALIZE HUD / ACCESS` button (with a `LOCK` button in the top command bar to re-engage anytime).
 
 ---
@@ -40,10 +43,14 @@ This document defines the visual language for the **Server Dashboard**—a Stark
 
 ## 4. Layout Architecture (3-Column Tactical Grid)
 
-### Top Command Bar
-- Left: Sharp square chip emblem + `A.R.C. HOMELAB` (`MISSION CONTROL DIVISION // NODE 01`)
-- Center: `UPLINK 99.8%` · `TAILNET SECURE` · live `DD MMM YYYY // HH:MM:SS` clock
-- Right: Refresh cadence strip (`1S` / `2S` / `5S`), `ONLINE / PAUSED` toggle, and `LOCK` button
+### Top Command Bar & Desktop Scale
+- **Compact Desktop Density:** At `>= 1024px`, the root applies `zoom: 0.75` (with matching breakpoints at `1140px` for the 9-tile launchpad and `1023px` for the 3-column grid, plus `max-width: 2400px`) so the full 9-service launchpad row and all 9 telemetry widgets fit cleanly at 100% browser zoom without cramped wrapping. Tablets and phones (`< 1024px`) render at normal `1.0` scale.
+- **Left:** Sharp square chip emblem + `A.R.C. HOMELAB` (`MISSION CONTROL // <source>`)
+- **Center:** `WAN ONLINE` · `TAILNET X/Y` · live `DD MMM YYYY // HH:MM:SS` clock
+- **Right:** Theme switcher (`STARK` / `NEBULA` / `BOREAL`), `API` / `MOCK` source toggle, refresh cadence strip (`1S` / `2S` / `5S`), `LIVE` / `RESUME` pause toggle, `LOCK` button, and `KIOSK` wall-display toggle (`Esc` to exit)
+
+### Top Services Launchpad
+- Full-width 9-tile horizontal grid above the 3-column mission layout with `/` keyboard search, category filters (`ALL`, `NETWORK`, `MEDIA`, `SERVER`), live health dots, and a persistent `LAN` / `TAILNET` route switcher.
 
 ### Asymmetric 3-Column Mission Grid
 - **Left Column (~24%):**

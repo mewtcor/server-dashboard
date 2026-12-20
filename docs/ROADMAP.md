@@ -39,4 +39,6 @@
 - [x] Add multi-stage `Dockerfile`, `.dockerignore`, and `docker-compose.yml` for one-command home-server deployment
 - [x] Add top **Services Launchpad** with **LAN / TAILNET** toggle, `/` search, category filters, and live HTTP health probing
 - [x] Add wall-display / `100vh` Kiosk mode (`Esc` to exit) and per-card `LIVE` / `MOCK` source badges
+- [x] Add persistent 3-theme switcher (`STARK`, `NEBULA`, `BOREAL`) with full light-mode CSS variables
+- [x] Tune compact desktop HUD scale (`0.75` density at 100% browser zoom) and refresh README theme screenshots
 - [x] Add unified severity thresholds and Node unit tests (`npm test`)
