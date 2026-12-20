@@ -1,8 +1,15 @@
 # Server Dashboard — Home Lab Mission Control
 
-A futuristic, Ironman / HUD-inspired **Mission Control Dashboard** for monitoring and managing a home server lab. Built with a **Stark dark-glass tactical interface**, **top Services Launchpad (LAN / Tailnet)**, **animated real-time telemetry graphs**, and a **mock-data-first architecture** with pluggable live home-lab adapters.
+A futuristic, Ironman / HUD-inspired **Mission Control Dashboard** for monitoring and managing a home server lab. Built with a **top Services Launchpad (LAN / Tailnet)**, **3 switchable themes (Stark, Nebula, Boreal)**, **animated real-time telemetry graphs**, and a **mock-data-first architecture** with pluggable live home-lab adapters.
 
-![A.R.C. Home Server Mission Control HUD](docs/screenshots/hud-overview.png)
+### Themes
+
+**Stark (Default — Pitch-Black Tactical HUD)**
+![A.R.C. Home Server Mission Control — Stark Theme](docs/screenshots/hud-stark.png)
+
+| **Nebula (Rounded Dark Glass)** | **Boreal (Alpine Sky Light Theme)** |
+| :---: | :---: |
+| ![Nebula Theme](docs/screenshots/hud-nebula.png) | ![Boreal Theme](docs/screenshots/hud-boreal.png) |
 
 ---
 
