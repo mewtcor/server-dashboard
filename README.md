@@ -1,6 +1,8 @@
 # Server Dashboard — Home Lab Mission Control
 
-A futuristic, Ironman / HUD-inspired **Mission Control Dashboard** for monitoring and managing a home server lab. Built with a **dark glass interface**, **animated real-time telemetry graphs**, and a **mock-data-first architecture** so the entire UI can be designed, refined, and demonstrated before wiring up live home-lab integrations.
+A futuristic, Ironman / HUD-inspired **Mission Control Dashboard** for monitoring and managing a home server lab. Built with a **Stark dark-glass tactical interface**, **top Services Launchpad (LAN / Tailnet)**, **animated real-time telemetry graphs**, and a **mock-data-first architecture** with pluggable live home-lab adapters.
+
+![A.R.C. Home Server Mission Control HUD](docs/screenshots/hud-overview.png)
 
 ---
 

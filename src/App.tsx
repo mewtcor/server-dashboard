@@ -72,6 +72,14 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [kiosk]);
 
+  const handleToggleDataMode = () => {
+    const next = dataMode === 'live' ? 'mock' : 'live';
+    setDataMode(next);
+    if (next === 'mock') {
+      setSnapshot(mockTelemetryProvider.getInitial(scenario));
+    }
+  };
+
   const handleToggleScenario = () => {
     const next: TelemetryScenario = scenario === 'nominal' ? 'elevated' : 'nominal';
     setScenario(next);
@@ -144,7 +152,7 @@ export function App() {
                 type="button"
                 aria-pressed={dataMode === 'live'}
                 className={`stark-btn ${dataMode === 'live' && apiReachable !== false ? 'stark-btn--cyan' : ''}`}
-                onClick={() => setDataMode((m) => (m === 'live' ? 'mock' : 'live'))}
+                onClick={handleToggleDataMode}
                 title="Switch between Live API aggregator and pure Mock simulation"
               >
                 <Server size={12} />

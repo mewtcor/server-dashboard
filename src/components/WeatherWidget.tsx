@@ -22,7 +22,7 @@ function ConditionIcon({ icon, size = 14 }: { icon: WeatherData['icon']; size?: 
 export function WeatherWidget({ data, source }: { data: WeatherData; source?: TelemetrySource }) {
   return (
     <HudCard
-      title="WEATHER // SECTOR"
+      title="WEATHER"
       icon={<ConditionIcon icon={data.icon} size={14} />}
       source={source}
       rightMeta={data.location}
