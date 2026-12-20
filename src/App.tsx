@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cpu, Lock, Maximize2, Minimize2, Pause, Play, Radio, Server, Wifi } from 'lucide-react';
+import { Cpu, Lock, Maximize2, Minimize2, Palette, Pause, Play, Radio, Server, Wifi } from 'lucide-react';
 import { fetchLiveTelemetry, mockTelemetryProvider } from './providers/telemetryProvider';
 import type { TelemetryScenario, TelemetrySnapshot } from './types/telemetry';
 import { LiveClock } from './components/LiveClock';
@@ -16,8 +16,23 @@ import { FamilyCalendarWidget } from './components/FamilyCalendarWidget';
 import { WeatherWidget } from './components/WeatherWidget';
 
 const CADENCE_OPTIONS = [1, 2, 5] as const;
+const THEME_OPTIONS = [
+  { id: 'stark', label: 'STARK' },
+  { id: 'nebula', label: 'NEBULA' },
+  { id: 'boreal', label: 'BOREAL' },
+] as const;
+type HudTheme = (typeof THEME_OPTIONS)[number]['id'];
 
 export function App() {
+  const [theme, setTheme] = useState<HudTheme>(() => {
+    try {
+      const saved = window.localStorage.getItem('arc-hud-theme');
+      if (saved === 'nebula' || saved === 'boreal') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'stark';
+  });
   const [locked, setLocked] = useState(false);
   const [kiosk, setKiosk] = useState(false);
   const [dataMode, setDataMode] = useState<'live' | 'mock'>('live');
@@ -62,6 +77,15 @@ export function App() {
       window.clearInterval(simTimer);
     };
   }, [paused, scenario, cadenceSec, dataMode]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem('arc-hud-theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!kiosk) return;
@@ -148,6 +172,23 @@ export function App() {
         <div className="top-actions">
           {!kiosk && (
             <>
+              <div className="cadence-strip" role="group" aria-label="Dashboard theme">
+                <span className="theme-icon-slot" aria-hidden="true" title="Theme">
+                  <Palette size={12} />
+                </span>
+                {THEME_OPTIONS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={theme === t.id}
+                    className={`cadence-btn ${theme === t.id ? 'cadence-btn--active' : ''}`}
+                    onClick={() => setTheme(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 aria-pressed={dataMode === 'live'}
