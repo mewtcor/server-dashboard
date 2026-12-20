@@ -447,19 +447,21 @@ body {
 :root[data-theme='boreal'] {
   color-scheme: light;
   --bg-void: #eff5f8;
-  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-panel: rgba(255, 255, 255, 0.92);
   --bg-panel-elevated: #ffffff;
   --bg-inset: #f4f8fb;
   --border-dim: #d6e2ec;
-  --border-mid: #b8cde0;
-  --border-bright: #2b7fff;
+  --border-mid: #b2c8dd;
+  --border-bright: #1b6ce8;
   --cyan: #1b6ce8;
+  --cyan-mid: #0ea5e9;
   --cyan-strong: #0f7a53;
+  --cyan-soft: rgba(27, 108, 232, 0.1);
   --orange: #c2410c;
   --green: #0f7a53;
   --red: #cf1f42;
   --text-primary: #102033;
-  --text-secondary: #4a6078;
+  --text-secondary: #425970;
   --text-muted: #5a6d82;
 }
 
@@ -527,7 +529,11 @@ body {
 
 :root[data-theme='boreal'] .blueprint-box {
   border-radius: 12px;
-  background-color: #0d1b2a;
+  background-color: #f0f6fb;
+  border-color: #c4d5e3;
+  background-image:
+    linear-gradient(rgba(27, 108, 232, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 108, 232, 0.08) 1px, transparent 1px);
 }
 
 :root[data-theme='boreal'] .stark-btn,
@@ -1440,6 +1446,61 @@ body {
   padding: 6px 8px 4px;
   background: var(--bg-inset);
   border: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+.weather-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid var(--cyan);
+  box-shadow: 0 0 18px var(--cyan-soft), inset 0 0 12px var(--cyan-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-inset);
+}
+
+.weather-ring__temp {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.weather-ring__tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+
+.weather-day {
+  padding: 5px 4px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-dim);
+  text-align: center;
+}
+
+.weather-day__name {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.weather-day__hi {
+  font-size: 0.74rem;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.weather-day__lo {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+:root[data-theme='boreal'] .weather-day {
+  border-radius: 10px;
 }
 
 /* Footer */

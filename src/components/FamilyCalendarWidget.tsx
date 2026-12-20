@@ -60,17 +60,17 @@ export function FamilyCalendarWidget({ data, source }: { data: FamilyCalendar; s
       {nextUp ? (
         <div
           className="terminal-box"
-          style={{ borderColor: 'rgba(103, 232, 249, 0.34)', background: 'rgba(103, 232, 249, 0.06)' }}
+          style={{ borderColor: 'var(--border-mid)', background: 'var(--cyan-soft)' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="mono" style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: '#67E8F9' }}>
+            <span className="mono" style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: 'var(--cyan)' }}>
               NEXT UP · {nextUp.member.toUpperCase()}
             </span>
-            <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, color: '#67E8F9' }}>
+            <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--cyan)' }}>
               {formatCountdown(nextUp, nowMs)}
             </span>
           </div>
-          <div className="human-text" style={{ fontSize: '0.86rem', fontWeight: 600, color: '#ECFEFF' }}>
+          <div className="human-text" style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>
             {nextUp.title}
           </div>
           <div className="human-text" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
@@ -103,7 +103,7 @@ export function FamilyCalendarWidget({ data, source }: { data: FamilyCalendar; s
                   style={{
                     fontSize: '0.8rem',
                     fontWeight: 500,
-                    color: '#E6FBFF',
+                    color: 'var(--text-primary)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',

@@ -6,7 +6,7 @@ export function PiholeWidget({ data, source }: { data: PiholeStats; source?: Tel
   const isDisabled = data.status === 'disabled';
   const isDegraded = data.status === 'degraded';
   const cardState = isDisabled ? 'stark-card--alert' : isDegraded ? 'stark-card--warn' : '';
-  const statusColor = isDisabled ? '#F43F5E' : isDegraded ? '#F97316' : '#67E8F9';
+  const statusColor = isDisabled ? 'var(--red)' : isDegraded ? 'var(--orange)' : 'var(--cyan)';
 
   const blockedPct = Math.min(100, Math.max(0, data.percentBlocked));
   const maxBar = Math.max(1, ...data.timeline.map((b) => b.total));
@@ -25,7 +25,7 @@ export function PiholeWidget({ data, source }: { data: PiholeStats; source?: Tel
       <div>
         <div className="tbar-head mono">
           <span style={{ color: 'var(--text-secondary)' }}>BLOCKED RATE (0–100%)</span>
-          <span style={{ color: '#67E8F9', fontWeight: 700 }}>{blockedPct.toFixed(1)}%</span>
+          <span style={{ color: 'var(--cyan)', fontWeight: 700 }}>{blockedPct.toFixed(1)}%</span>
         </div>
         <div className="tbar-track">
           <div className="tbar-fill tbar-fill--cyan" style={{ width: `${blockedPct}%` }} />
@@ -49,13 +49,13 @@ export function PiholeWidget({ data, source }: { data: PiholeStats; source?: Tel
               style={{
                 flex: 1,
                 height: `${totalH}%`,
-                background: 'rgba(103, 232, 249, 0.25)',
+                background: 'var(--cyan-soft)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-end',
               }}
             >
-              <div style={{ height: `${blockedH}%`, background: '#67E8F9' }} />
+              <div style={{ height: `${blockedH}%`, background: 'var(--cyan)' }} />
             </div>
           );
         })}
@@ -77,7 +77,7 @@ export function PiholeWidget({ data, source }: { data: PiholeStats; source?: Tel
 
       <div
         className="mono"
-        style={{ fontSize: '0.68rem', color: '#67E8F9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        style={{ fontSize: '0.68rem', color: 'var(--cyan)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
       >
         &gt; drop {activeDomain?.domain ?? 'none'} ({activeDomain?.hits ?? 0})
         <span className="cursor-blink">_</span>

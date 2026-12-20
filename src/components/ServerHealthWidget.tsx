@@ -41,13 +41,13 @@ export function ServerHealthWidget({ data, scenario, source, onToggleScenario }:
   const tempLevel = evaluateTempSeverity(data.cpuTempC);
 
   const cpuColor = getSeverityColor(cpuLevel);
-  const memColor = ramLevel === 'nominal' ? '#38BDF8' : getSeverityColor(ramLevel);
-  const tempColor = tempLevel === 'nominal' ? '#22D3EE' : getSeverityColor(tempLevel);
+  const memColor = ramLevel === 'nominal' ? 'var(--cyan-mid)' : getSeverityColor(ramLevel);
+  const tempColor = tempLevel === 'nominal' ? 'var(--cyan-strong)' : getSeverityColor(tempLevel);
 
   const isCritical = data.status === 'critical';
   const isElevated = data.status === 'elevated';
   const cardState = isCritical ? 'stark-card--alert' : isElevated ? 'stark-card--warn' : '';
-  const statusColor = isCritical ? '#F43F5E' : isElevated ? '#F97316' : '#67E8F9';
+  const statusColor = isCritical ? 'var(--red)' : isElevated ? 'var(--orange)' : 'var(--cyan)';
   const statusText = isCritical
     ? 'CRITICAL LOAD / THERMAL'
     : isElevated
@@ -97,7 +97,7 @@ export function ServerHealthWidget({ data, scenario, source, onToggleScenario }:
             strokeLinecap="butt"
             strokeDasharray={outer.strokeDasharray}
             strokeDashoffset={outer.strokeDashoffset}
-            style={{ filter: `drop-shadow(0 0 7px ${cpuColor}88)` }}
+            style={{ filter: 'drop-shadow(0 0 6px var(--cyan-soft))' }}
           />
           <circle
             className="reactor-arc"
@@ -110,7 +110,7 @@ export function ServerHealthWidget({ data, scenario, source, onToggleScenario }:
             strokeLinecap="butt"
             strokeDasharray={middle.strokeDasharray}
             strokeDashoffset={middle.strokeDashoffset}
-            style={{ filter: `drop-shadow(0 0 6px ${memColor}77)` }}
+            style={{ filter: 'drop-shadow(0 0 5px var(--cyan-soft))' }}
           />
           <circle
             className="reactor-arc"

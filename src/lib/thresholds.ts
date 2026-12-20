@@ -20,11 +20,11 @@ export const STORAGE_THRESHOLDS = {
 export function getSeverityColor(level: SeverityLevel): string {
   switch (level) {
     case 'critical':
-      return '#F43F5E';
+      return 'var(--red)';
     case 'warn':
-      return '#F97316';
+      return 'var(--orange)';
     default:
-      return '#67E8F9';
+      return 'var(--cyan)';
   }
 }
 

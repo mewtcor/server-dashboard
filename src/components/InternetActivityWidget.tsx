@@ -11,7 +11,7 @@ export function InternetActivityWidget({ data, source }: { data: InternetActivit
   const isOffline = data.wanStatus === 'offline';
   const isDegraded = data.wanStatus === 'degraded';
   const cardState = isOffline ? 'stark-card--alert' : isDegraded ? 'stark-card--warn' : '';
-  const metaColor = isOffline ? '#F43F5E' : isDegraded ? '#F97316' : '#67E8F9';
+  const metaColor = isOffline ? 'var(--red)' : isDegraded ? 'var(--orange)' : 'var(--cyan)';
 
   return (
     <HudCard
@@ -35,18 +35,18 @@ export function InternetActivityWidget({ data, source }: { data: InternetActivit
         }}
       >
         <span>
-          DL <strong style={{ color: '#67E8F9' }}>{data.downloadMbps.toFixed(1)} Mbps</strong>
+          DL <strong style={{ color: 'var(--cyan)' }}>{data.downloadMbps.toFixed(1)} Mbps</strong>
         </span>
         <span>
-          UL <strong style={{ color: '#8AA9B5' }}>{data.uploadMbps.toFixed(1)} Mbps</strong>
+          UL <strong style={{ color: 'var(--text-secondary)' }}>{data.uploadMbps.toFixed(1)} Mbps</strong>
         </span>
       </div>
 
       {showGraph ? (
         <SparklineChart
           series={[
-            { id: 'wan-dl', values: data.samples.map((s) => s.downloadMbps), color: '#67E8F9', fillOpacity: 0.25 },
-            { id: 'wan-ul', values: data.samples.map((s) => s.uploadMbps), color: '#38BDF8', fillOpacity: 0.14 },
+            { id: 'wan-dl', values: data.samples.map((s) => s.downloadMbps), color: 'var(--cyan)', fillOpacity: 0.25 },
+            { id: 'wan-ul', values: data.samples.map((s) => s.uploadMbps), color: 'var(--cyan-mid)', fillOpacity: 0.14 },
           ]}
           height={74}
           ariaLabel={`Internet throughput: download ${data.downloadMbps.toFixed(1)} Mbps, upload ${data.uploadMbps.toFixed(1)} Mbps`}

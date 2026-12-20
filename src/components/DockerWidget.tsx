@@ -15,7 +15,7 @@ export function DockerWidget({ data, source }: { data: DockerSummary; source?: T
       source={source}
       className={hasAlert ? 'stark-card--alert' : ''}
       rightMeta={
-        <span style={{ color: hasAlert ? '#F43F5E' : '#67E8F9' }}>
+        <span style={{ color: hasAlert ? 'var(--red)' : 'var(--cyan)' }}>
           {data.running}/{data.containers.length} UP{hasAlert ? ` · ${data.unhealthy} ERR` : ''}
         </span>
       }
@@ -70,15 +70,15 @@ export function DockerWidget({ data, source }: { data: DockerSummary; source?: T
         >
           <span>
             CPU{' '}
-            <strong style={{ color: selected.cpuPercent >= 35 ? '#F97316' : '#67E8F9' }}>
+            <strong style={{ color: selected.cpuPercent >= 35 ? 'var(--orange)' : 'var(--cyan)' }}>
               {selected.cpuPercent.toFixed(1)}%
             </strong>
           </span>
           <span>
-            MEM <strong style={{ color: '#E6FBFF' }}>{selected.memoryMb} MB</strong>
+            MEM <strong style={{ color: 'var(--text-primary)' }}>{selected.memoryMb} MB</strong>
           </span>
           <span>
-            PORTS <strong style={{ color: '#67E8F9' }}>{selected.ports?.join(',') || 'INTERNAL'}</strong>
+            PORTS <strong style={{ color: 'var(--cyan)' }}>{selected.ports?.join(',') || 'INTERNAL'}</strong>
           </span>
         </div>
       )}

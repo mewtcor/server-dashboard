@@ -77,7 +77,7 @@ export function ConnectedDevicesWidget({
                   style={{
                     fontSize: '0.8rem',
                     fontWeight: 500,
-                    color: device.status === 'idle' ? 'var(--text-secondary)' : '#E6FBFF',
+                    color: device.status === 'idle' ? 'var(--text-secondary)' : 'var(--text-primary)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -93,7 +93,7 @@ export function ConnectedDevicesWidget({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
               {device.status === 'new' && <span className="tag-outline">NEW</span>}
-              <span title={device.connection} style={{ color: '#67E8F9', display: 'inline-flex', opacity: 0.85 }}>
+              <span title={device.connection} style={{ color: 'var(--cyan)', display: 'inline-flex', opacity: 0.85 }}>
                 {device.connection === 'ethernet' ? <Cable size={12} /> : <Wifi size={12} />}
               </span>
               <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', minWidth: 44, textAlign: 'right' }}>

@@ -86,7 +86,6 @@ export function SparklineChart({ series, height = 96, maxValue, labels, ariaLabe
                 strokeWidth={2.2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
-                style={{ filter: `drop-shadow(0 0 5px ${s.color}88)` }}
               />
               {last && (
                 <circle
@@ -94,7 +93,7 @@ export function SparklineChart({ series, height = 96, maxValue, labels, ariaLabe
                   cy={last.y}
                   r={3.2}
                   fill={s.color}
-                  stroke="#05080F"
+                  stroke="var(--bg-void)"
                   strokeWidth={1.5}
                 />
               )}

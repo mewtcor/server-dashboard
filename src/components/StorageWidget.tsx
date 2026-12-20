@@ -25,7 +25,7 @@ export function StorageWidget({ data, source }: { data: StorageSummary; source?:
       source={source}
       className={hasCritical ? 'stark-card--alert' : hasWarn ? 'stark-card--warn' : ''}
       rightMeta={
-        <span style={{ color: hasCritical ? '#F43F5E' : hasWarn ? '#F97316' : '#67E8F9' }}>
+        <span style={{ color: hasCritical ? 'var(--red)' : hasWarn ? 'var(--orange)' : 'var(--cyan)' }}>
           {hasCritical ? 'ALERT' : hasWarn ? 'CHECK' : 'NOMINAL'}
         </span>
       }
@@ -39,12 +39,12 @@ export function StorageWidget({ data, source }: { data: StorageSummary; source?:
                 ? 'tbar-fill--orange'
                 : 'tbar-fill--cyan';
           const valColor =
-            health === 'critical' ? '#F43F5E' : health === 'warning' ? '#F97316' : '#67E8F9';
+            health === 'critical' ? 'var(--red)' : health === 'warning' ? 'var(--orange)' : 'var(--cyan)';
 
           return (
             <div key={vol.id}>
               <div className="tbar-head">
-                <span className="human-text" style={{ color: '#E6FBFF', fontSize: '0.76rem', fontWeight: 500 }}>
+                <span className="human-text" style={{ color: 'var(--text-primary)', fontSize: '0.76rem', fontWeight: 500 }}>
                   {vol.label}{' '}
                   <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>
                     {vol.mountPath}
@@ -74,13 +74,13 @@ export function StorageWidget({ data, source }: { data: StorageSummary; source?:
       >
         <div>
           <div style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: 'var(--text-muted)' }}>TOTAL USED</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#67E8F9', marginTop: 2 }}>
+          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--cyan)', marginTop: 2 }}>
             {formatCap(data.totalUsedGb)}
           </div>
         </div>
         <div>
           <div style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: 'var(--text-muted)' }}>AVAILABLE</div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#8AA9B5', marginTop: 2 }}>
+          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: 2 }}>
             {formatCap(freeTotal)}
           </div>
         </div>

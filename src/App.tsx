@@ -127,16 +127,16 @@ export function App() {
 
   const wanColor =
     telemetry.internet.wanStatus === 'offline'
-      ? '#F43F5E'
+      ? 'var(--red)'
       : telemetry.internet.wanStatus === 'degraded'
-        ? '#F97316'
-        : '#67E8F9';
+        ? 'var(--orange)'
+        : 'var(--cyan)';
   const tailnetColor =
     telemetry.tailscale.onlineCount === 0
-      ? '#F43F5E'
+      ? 'var(--red)'
       : telemetry.tailscale.onlineCount < telemetry.tailscale.totalCount
-        ? '#67E8F9'
-        : '#4ADE80';
+        ? 'var(--cyan)'
+        : 'var(--green)';
 
   return (
     <div className={`hud-shell ${kiosk ? 'hud-shell--kiosk' : ''}`}>
@@ -294,7 +294,7 @@ export function App() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 7,
-              color: paused ? '#F97316' : '#67E8F9',
+              color: paused ? 'var(--orange)' : 'var(--cyan)',
             }}
           >
             {paused ? 'TELEMETRY PAUSED' : `${snapshot.meta.source.toUpperCase()} STREAM LIVE`}{' '}

@@ -42,7 +42,7 @@ export function TailscaleWidget({ data, source }: { data: TailscaleSummary; sour
           }}
         >
           <span>TAILNET SCHEMATIC</span>
-          <span style={{ color: '#67E8F9' }}>{data.tailnetName.toUpperCase()}</span>
+          <span style={{ color: 'var(--cyan)' }}>{data.tailnetName.toUpperCase()}</span>
         </div>
 
         <svg
@@ -56,10 +56,10 @@ export function TailscaleWidget({ data, source }: { data: TailscaleSummary; sour
           {satellites.map((peer, i) => {
             const [x, y] = NODE_COORDS[i] ?? [160, 20];
             const stroke = !peer.online
-              ? 'rgba(148, 163, 184, 0.25)'
+              ? 'var(--border-mid)'
               : peer.connectionType === 'direct'
-                ? '#67E8F9'
-                : '#F97316';
+                ? 'var(--cyan)'
+                : 'var(--orange)';
             return (
               <g key={peer.id}>
                 <line
@@ -68,16 +68,16 @@ export function TailscaleWidget({ data, source }: { data: TailscaleSummary; sour
                   x2={x}
                   y2={y}
                   stroke={stroke}
-                  strokeWidth={1.3}
+                  strokeWidth={1.5}
                   strokeDasharray={peer.connectionType === 'relay' ? '4 4' : undefined}
-                  opacity={peer.online ? 0.85 : 0.35}
+                  opacity={peer.online ? 0.9 : 0.4}
                 />
-                <circle cx={x} cy={y} r={5.5} fill="#020A0E" stroke={stroke} strokeWidth={1.6} />
+                <circle cx={x} cy={y} r={5.5} fill="var(--bg-inset)" stroke={stroke} strokeWidth={1.6} />
                 <text
                   x={x}
                   y={y > 85 ? y + 14 : y - 9}
                   textAnchor="middle"
-                  fill={peer.online ? '#E6FBFF' : '#7496A4'}
+                  fill={peer.online ? 'var(--text-primary)' : 'var(--text-muted)'}
                   fontSize="8.2"
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -93,16 +93,16 @@ export function TailscaleWidget({ data, source }: { data: TailscaleSummary; sour
                 cx={160}
                 cy={64}
                 r={18}
-                fill={hubOnline ? 'rgba(103, 232, 249, 0.14)' : 'rgba(148, 163, 184, 0.1)'}
-                stroke={hubOnline ? '#67E8F9' : '#7496A4'}
+                fill={hubOnline ? 'var(--cyan-soft)' : 'rgba(148, 163, 184, 0.12)'}
+                stroke={hubOnline ? 'var(--cyan)' : 'var(--text-muted)'}
                 strokeWidth={1.8}
               />
-              <circle cx={160} cy={64} r={5} fill={hubOnline ? '#67E8F9' : '#7496A4'} />
+              <circle cx={160} cy={64} r={5} fill={hubOnline ? 'var(--cyan)' : 'var(--text-muted)'} />
               <text
                 x={160}
                 y={40}
                 textAnchor="middle"
-                fill={hubOnline ? '#67E8F9' : '#7496A4'}
+                fill={hubOnline ? 'var(--cyan)' : 'var(--text-muted)'}
                 fontSize="8.4"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, monospace"
@@ -143,7 +143,7 @@ export function TailscaleWidget({ data, source }: { data: TailscaleSummary; sour
                   className="mono"
                   style={{
                     fontSize: '0.73rem',
-                    color: peer.online ? '#E6FBFF' : 'var(--text-muted)',
+                    color: peer.online ? 'var(--text-primary)' : 'var(--text-muted)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
